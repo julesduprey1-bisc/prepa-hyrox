@@ -1,25 +1,46 @@
 {
- "maj": "2026-11-27T21:55",
+ "maj": "2026-11-28T21:55",
  "strava": {
-  "maj": "2026-11-27T21:55",
+  "maj": "2026-11-28T21:55",
   "source": "Strava list_activities, du 01/07 au 12/10/2026",
   "items": [
    {
+    "id": "21152366739",
+    "n": "Marche le midi",
+    "t": "Walk",
+    "d": "2026-11-28",
+    "h": "11:28",
+    "km": 1.71,
+    "min": 29.7,
+    "re": 3,
+    "s": null
+   },
+   {
+    "id": "21151808186",
+    "n": "WU 5´ < 130 + 30’ EF < 142 + 4*15’ @80% VMAX",
+    "t": "Run",
+    "d": "2026-11-28",
+    "h": "10:51",
+    "km": 4.61,
+    "min": 36.0,
+    "re": 14,
+    "s": null
+   },
+   {
     "id": "21145735613",
     "n": "HYROX SIMULATION",
-    "t": "HighIntensityIntervalTraining",
+    "t": "HybridRacing",
     "d": "2026-11-27",
     "h": "18:24",
     "km": 0.0,
     "min": 70.2,
     "re": 103,
-    "s": null,
-    "kb": 14.4
+    "s": null
    },
    {
     "id": "21134560667",
     "n": "HYROX TRAIN",
-    "t": "HighIntensityIntervalTraining",
+    "t": "HybridRacing",
     "d": "2026-11-26",
     "h": "17:25",
     "km": 0.0,
@@ -41,7 +62,7 @@
    {
     "id": "21110603293",
     "n": "HYROX TEAM OF 2",
-    "t": "HighIntensityIntervalTraining",
+    "t": "HybridRacing",
     "d": "2026-11-24",
     "h": "18:27",
     "km": 0.0,
@@ -1481,7 +1502,7 @@
   ]
  },
  "ef": {
-  "maj": "2026-11-23",
+  "maj": "2026-11-28",
   "points": [
    {
     "d": "2026-06-18",
@@ -1642,6 +1663,15 @@
     "ind": 16.06,
     "zone": "EF",
     "note": "bloc principal 20'"
+   },
+   {
+    "id": "21151808186",
+    "d": "2026-11-28",
+    "allure": "7:26",
+    "fc": 140.3,
+    "ind": 15.97,
+    "zone": "EF",
+    "note": "bloc principal 25'"
    }
   ]
  },
