@@ -1,9 +1,20 @@
 {
- "maj": "2026-11-30T21:55",
+ "maj": "2026-12-01T21:55",
  "strava": {
-  "maj": "2026-11-30T21:55",
+  "maj": "2026-12-01T21:55",
   "source": "Strava list_activities, du 01/07 au 12/10/2026",
   "items": [
+   {
+    "id": "21192349115",
+    "n": "HYROX TRAINING",
+    "t": "HybridRacing",
+    "d": "2026-12-01",
+    "h": "18:35",
+    "km": 0.0,
+    "min": 35.6,
+    "re": 91,
+    "s": null
+   },
    {
     "id": "21152366739",
     "n": "Marche le midi",
