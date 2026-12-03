@@ -1,9 +1,47 @@
 {
- "maj": "2026-12-02T21:55",
+ "maj": "2026-12-03T21:55",
  "strava": {
-  "maj": "2026-12-02T21:55",
+  "maj": "2026-12-03T21:55",
   "source": "Strava list_activities, du 01/07 au 12/10/2026",
   "items": [
+   {
+    "id": "21217405984",
+    "n": "HYROX TRAINING DUO",
+    "t": "HighIntensityIntervalTraining",
+    "d": "2026-12-03",
+    "h": "17:25",
+    "km": 0.0,
+    "min": 49.5,
+    "re": 79,
+    "s": null,
+    "wod": {
+     "t": "210 wall balls · 50 sit-ups · 50 fentes · 50 burpees · ergs : rameur, SkiErg, Echo Bike, vélo",
+     "j": 2,
+     "jt": "210 wall balls, 50 fentes"
+    }
+   },
+   {
+    "id": "21217405973",
+    "n": "HIIT dans l'après-midi",
+    "t": "HighIntensityIntervalTraining",
+    "d": "2026-12-03",
+    "h": "17:13",
+    "km": 0.0,
+    "min": 1.4,
+    "re": null,
+    "s": null
+   },
+   {
+    "id": "21211916411",
+    "n": "Kiné",
+    "t": "WeightTraining",
+    "d": "2026-12-03",
+    "h": "09:40",
+    "km": 0.0,
+    "min": 58.1,
+    "re": 6,
+    "s": null
+   },
    {
     "id": "21204432624",
     "n": "WU 3’ / 30’ EF >142 BPM @7’06 / 6*15’ ON 80% VMAX 1’15 WALK",
