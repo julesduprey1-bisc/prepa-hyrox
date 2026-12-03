@@ -61,7 +61,8 @@ def km_wod(a):
     Chaque ligne qui parle de course (run, course, 🏃) et donne une distance compte, multipliée par le nombre
     de tours annoncé plus haut (« 3 tours », « 2 rounds », « × 2 sets ») ou sur la ligne (« 4 × 400 m run »).
     Distances non fixées (shuttle run, navettes) ignorées. Rien de lisible : None (Jules corrige dans l'app)."""
-    if (a.get("sport_type") or "") not in ("HighIntensityIntervalTraining", "Crossfit", "HybridRacing"):  # HybridRacing = type HYROX de Strava (01/12)
+    # box = HIIT, CrossFit ou HYROX (HybridRacing), quel que soit le type choisi sur la montre (Jules, 03/12)
+    if not re.search(r"^(HighIntensityIntervalTraining|Crossfit|HybridRacing)$|hiit|hyrox|crossfit", a.get("sport_type") or "", re.I):
         return None
     texte = (a.get("description") or "").strip() or (a.get("name") or "")
     total, tours = 0.0, 1

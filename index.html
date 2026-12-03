@@ -575,10 +575,12 @@ let SNAP=null, EF=null, BOX=null, COACH=null, SEANCES=ld("prepa-seances",[]), RE
 let LIVE={state:"off",items:[],at:null,code:null};
 function toItem(a){const s=a.summary||{};const st=a.start_local||"";
  return {id:String(a.id),n:a.name||"",t:a.sport_type||"",d:st.slice(0,10),h:st.slice(11,16),km:Math.round((s.distance||0)/10)/100,min:Math.round((s.moving_time||0)/6)/10,re:s.relative_effort??null}}
+function isBoxT(t){return /^(HighIntensityIntervalTraining|Crossfit|HybridRacing)$|hiit|hyrox|crossfit/i.test(t||"")}
 function kind(x){const t=x.t,n=x.n||"";
  if(t==="Run"||t==="TrailRun"||t==="VirtualRun"){if(/hyrox\s*race/i.test(n))return "course";if(/marche/i.test(n)||(x.min!=null&&x.min<10))return "marche";return "run"}
- // « HybridRacing » = type HYROX de Strava (montre de Jules depuis le 01/12 : « HYROX TRAINING », vue « Manqué » avant la v55)
- if(t==="HighIntensityIntervalTraining"||t==="Crossfit"||t==="HybridRacing")return x.min!=null&&x.min<10?"autre":"box"; // moins de 10' : échauffement ou essai, pas une box
+ // Box = HIIT, CrossFit ou HYROX, quel que soit le type choisi sur la montre (Jules, 03/12 : « Que ce soit enregistré en
+ // HIIT, HYROX ou CrossFit, enregistre-les sur l'app ») ; « HybridRacing » = type HYROX de Strava, vu « Manqué » avant la v55.
+ if(isBoxT(t))return x.min!=null&&x.min<10?"autre":"box"; // moins de 10' : échauffement ou essai, pas une box
  if(t==="PhysicalTherapy"||/kin[ée]/i.test(n))return "kine";
  if(t==="WeightTraining"||t==="Workout"){
   if(x.d&&!(x.s||typeSalle(n))){const c=kineCtx(x.d);if(c.kine&&(!c.salle||(x.h>="09:45"&&x.h<="11:45")))return "kine"}
@@ -777,13 +779,20 @@ function statusOf(date,it,A){
 }
 function itemRow(d,it,isT,s,w){
  const niv=d.date===TODAY&&it.k==="run"&&!it.cancel&&!remplOf(d.date,it,acts())?conseil(TODAY).niv:null,lg=allege(it,niv);
+ const plus=it.k==="box"?new Set(boxActs(d,acts()).plus.map(a=>a.id)):null,mine=a=>matchAct(a,d.date,it)&&!(plus&&plus.has(a.id)); // v56 : une box « en plus » n'est pas comptée deux fois
  const chips=(it.away&&!it.cancel?`<span class="chip moved">Pas chez toi</span>`:"")+(it.moved?`<span class="chip moved">Déplacée du ${dm(it.moved)}</span>`:"")+(it.added?`<span class="chip moved">Ajoutée</span>`:"")+(it.k==="kine"?`<span class="chip lock">RDV</span>`:it.lock?`<span class="chip lock">Fixe</span>`:it.cut?`<span class="chip">Coupe ${it.cut}</span>`:"")+(lg?`<span class="chip leger">Allégée</span>`:"");
  let h=`<div class="it ${it.cancel?"cancel":""}"><div class="txt"><strong>${chips}${esc(titreJour(it,niv))}</strong>
-  ${it.un?`<span class="muted small">Une seule séance par jour : on garde « ${esc(it.un)} »</span>`:it.away&&it.awayFrom&&it.awayFrom!==it.t?`<span class="muted small">au lieu de : ${esc(it.awayFrom)}</span>`:""}${it.mvAuto?`<span class="muted small">Une séance par jour : ${JOURSL[diff(w.start,it.mvDe)]} ${dm(it.mvDe)}, c'est « ${esc(it.mvAuto)} ». Le run passe ici, il n'est pas supprimé.</span>`:it.deux?`<span class="muted small">Aucun jour libre cette semaine : le run reste ce jour-là, avec « ${esc(it.deux)} ».</span>`:""}${it.note&&!it.cancel?`<span class="small">${esc(it.note)}</span>`:""}${it.replaced&&MODS[it.par]?`<span class="muted small">par le ${esc(MODS[it.par].it.t)} du ${JOURSL[diff(w.start,MODS[it.par].date)]} ${dm(MODS[it.par].date)}</span>`:""}${it.k==="kine"&&!it.cancel&&it.h?`<span class="muted small">${esc(it.h)}</span>`:""}${(r=>r?`<span class="small">Remplacée par : ${esc(r.t)}</span>`:"")(remplOf(d.date,it,acts()))}${it.k==="run"&&!it.cancel?`<span class="muted small">${it.hyx?`${lg||it.dech?3:4} × 800 m + une station · effort ${lg?6:7}/10`:`${it.ld?`${lg?4:6} lignes droites · `:""}${it.ref?"Protocole de référence · ":""}FC ${lg?"130–135":"130–140"}`}</span>`:""}${s&&s[0]==="fait"?(re=>re?`<span class="muted small">Effort relatif ${re}</span>`:"")(acts().filter(a=>matchAct(a,d.date,it)).reduce((n,a)=>n+(+a.re||0),0)):""}${it.k==="box"&&s&&s[0]==="fait"?wodRow(acts().find(a=>matchAct(a,d.date,it))):""}
+  ${it.un?`<span class="muted small">Une seule séance par jour : on garde « ${esc(it.un)} »</span>`:it.away&&it.awayFrom&&it.awayFrom!==it.t?`<span class="muted small">au lieu de : ${esc(it.awayFrom)}</span>`:""}${it.mvAuto?`<span class="muted small">Une séance par jour : ${JOURSL[diff(w.start,it.mvDe)]} ${dm(it.mvDe)}, c'est « ${esc(it.mvAuto)} ». Le run passe ici, il n'est pas supprimé.</span>`:it.deux?`<span class="muted small">Aucun jour libre cette semaine : le run reste ce jour-là, avec « ${esc(it.deux)} ».</span>`:""}${it.note&&!it.cancel?`<span class="small">${esc(it.note)}</span>`:""}${it.replaced&&MODS[it.par]?`<span class="muted small">par le ${esc(MODS[it.par].it.t)} du ${JOURSL[diff(w.start,MODS[it.par].date)]} ${dm(MODS[it.par].date)}</span>`:""}${it.k==="kine"&&!it.cancel&&it.h?`<span class="muted small">${esc(it.h)}</span>`:""}${(r=>r?`<span class="small">Remplacée par : ${esc(r.t)}</span>`:"")(remplOf(d.date,it,acts()))}${it.k==="run"&&!it.cancel?`<span class="muted small">${it.hyx?`${lg||it.dech?3:4} × 800 m + une station · effort ${lg?6:7}/10`:`${it.ld?`${lg?4:6} lignes droites · `:""}${it.ref?"Protocole de référence · ":""}FC ${lg?"130–135":"130–140"}`}</span>`:""}${s&&s[0]==="fait"?(re=>re?`<span class="muted small">Effort relatif ${re}</span>`:"")(acts().filter(mine).reduce((n,a)=>n+(+a.re||0),0)):""}${it.k==="box"&&s&&s[0]==="fait"?wodRow(acts().find(mine)):""}
   <span class="row" style="gap:14px">${it.salle&&!isT&&!it.cancel?`<button class="link" data-salle="${it.salle}">Checklist</button>`:""}${it.k==="run"&&!it.cancel?`<button class="link small-link" data-det="${it.key}">${DET===it.key?"Fermer le détail":"Détail"}</button>`:""}${it.k!=="repos"?`<button class="link small-link" data-edit="${it.key}">${EDIT===it.key?"Fermer":"Modifier"}</button>`:""}</span></div>${s?`<span class="st ${s[0]}">${s[1]}</span>`:""}</div>`;
  if(DET===it.key)h+=runDetailHTML(it,d.date);
  if(EDIT===it.key)h+=editPanel(d,it,w);
  return h}
+/* v56 (03/12) : une box faite un jour sans box prévue (ou une 2e box le même jour) s'affiche aussi, en « En plus », avec son
+   retour et la course du WOD ; la 1re box du jour (par l'heure) reste celle de la séance prévue. */
+function boxActs(d,A){const n=d.items.filter(x=>x.k==="box"&&!x.cancel&&!x.replaced).length,
+ L=A.filter(a=>a.d===d.date&&a.k==="box").sort((a,b)=>(a.h||"").localeCompare(b.h||""));return {prevue:L.slice(0,n),plus:L.slice(n)}}
+function enPlusRow(a,A){const r=retourSeance(a,A);
+ return `<div class="it"><div class="txt"><strong><span class="chip moved">En plus</span>${esc(a.n||"Box")}</strong>${r?`<span class="muted small">${esc(r)}</span>`:""}${wodRow(a)}</div><span class="st fait">✓ Fait</span></div>`}
 function wodRow(a){if(!a)return "";const v=kmWod(a),src=BOXKM[a.id]!=null?"corrigé":BOXKM_SRV[a.id]!=null||a.kb?"lu sur Strava":"à renseigner";
  return `<span class="wodkm"><span class="muted small">Course dans le WOD${src?` (${src})`:""}</span><span class="step sm"><button type="button" data-bkm="${esc(a.id)}" data-dv="-0.2" aria-label="Moins 200 m">−</button><span>${fr(v)} km</span><button type="button" data-bkm="${esc(a.id)}" data-dv="0.2" aria-label="Plus 200 m">+</button></span></span>`}
 /* Modifier une séance : cette semaine (n'importe quel jour, même passé) ou chaque semaine (semaine type) */
@@ -841,13 +850,14 @@ function renderSemaine(){
  h+=lieuBlock();
  // Aujourd'hui
  const td=D.find(d=>d.date===TODAY);
- if(td){const cj=conseil(TODAY,A);h+=`<div class="block"><span class="eyebrow">Aujourd'hui</span>${adjHTML(cj,"Ajustement du jour")}<div class="todo">${td.items.map(it=>{const s=statusOf(TODAY,it,A);
-   const ret=A.filter(a=>matchAct(a,TODAY,it)).map(a=>[retourSeance(a,A),kmWod(a)?fr(kmWod(a))+" km courus":""].filter(Boolean).join(" · ")).filter(Boolean).join(" · ");
+ if(td){const cj=conseil(TODAY,A),bx=boxActs(td,A),bxPlus=new Set(bx.plus.map(a=>a.id));h+=`<div class="block"><span class="eyebrow">Aujourd'hui</span>${adjHTML(cj,"Ajustement du jour")}<div class="todo">${td.items.map(it=>{const s=statusOf(TODAY,it,A);
+   const ret=A.filter(a=>matchAct(a,TODAY,it)&&!bxPlus.has(a.id)).map(a=>[retourSeance(a,A),kmWod(a)?fr(kmWod(a))+" km courus":""].filter(Boolean).join(" · ")).filter(Boolean).join(" · ");
    const nv=remplOf(TODAY,it,A)?null:cj.niv;
    return `<div class="card k-${it.k}"><div class="row between"><h3>${it.moved?`<span class="chip moved">Déplacée du ${dm(it.moved)}</span>`:it.added?`<span class="chip moved">Ajoutée</span>`:""}${allege(it,nv)?`<span class="chip leger">Allégée</span>`:""}${esc(titreJour(it,nv))}</h3>${s?`<span class="st ${s[0]}">${s[1]}</span>`:""}</div>
    ${it.un?`<p class="muted small">Pas chez toi, une seule séance par jour : on garde « ${esc(it.un)} ».</p>`:it.away&&it.awayFrom&&it.awayFrom!==it.t?`<p class="muted small">Pas chez toi : au lieu de ${esc(it.awayFrom)}.</p>`:""}${it.note?`<p><strong>${esc(it.note)}</strong></p>`:""}${it.cancel?"":it.k==="run"?(remplOf(TODAY,it,A)?`<p><strong>Remplacée par : ${esc(remplOf(TODAY,it,A).t)}</strong></p>`:runDetailHTML(it,TODAY)):itemDetail(it)?`<p class="muted small">${esc(itemDetail(it))}</p>`:""}
    ${ret?`<p class="retour"><strong>Retour :</strong> ${esc(ret)}</p>`:""}
-   ${it.salle&&!it.cancel?`<div><button class="btn" data-salle="${it.salle}">Ouvrir la checklist</button></div>`:""}</div>`}).join("")}</div></div>`;
+   ${it.salle&&!it.cancel?`<div><button class="btn" data-salle="${it.salle}">Ouvrir la checklist</button></div>`:""}</div>`}).join("")}${bx.plus.map(a=>{const r=[retourSeance(a,A),kmWod(a)?fr(kmWod(a))+" km courus":""].filter(Boolean).join(" · ");
+   return `<div class="card k-box"><div class="row between"><h3><span class="chip moved">En plus</span>${esc(a.n||"Box")}</h3><span class="st fait">✓ Fait</span></div>${r?`<p class="retour"><strong>Retour :</strong> ${esc(r)}</p>`:""}<div>${wodRow(a)}</div></div>`}).join("")}</div></div>`;
   h+=chargeBlock(A)}
  // Tuiles (objectifs = séances prévues cette semaine, changements compris)
  const plan=D.flatMap(d=>d.items).filter(x=>!x.cancel),nb=k=>plan.filter(x=>x.k===k).length;
@@ -860,7 +870,7 @@ function renderSemaine(){
  // Jours
  h+=`<div class="block" style="gap:0">${D.map((d,i)=>{const isT=d.date===TODAY;
    return `<div class="day ${isT?"today":""}"><div class="d">${JOURS[i]}<small class="num">${dm(d.date)}</small></div><div class="items">${d.items.length?"":`<span class="muted small">Rien de prévu</span>`}${d.items.map(it=>{const s=statusOf(d.date,it,A);
-     return itemRow(d,it,isT,s,w)}).join("")}<button class="link small-link addlink" data-add="${d.date}">${ADD===d.date?"Fermer":"+ Ajouter"}</button>${ADD===d.date?addPanel(w,d.date):""}</div></div>`}).join("")}</div>`;
+     return itemRow(d,it,isT,s,w)}).join("")}${boxActs(d,A).plus.map(a=>enPlusRow(a,A)).join("")}<button class="link small-link addlink" data-add="${d.date}">${ADD===d.date?"Fermer":"+ Ajouter"}</button>${ADD===d.date?addPanel(w,d.date):""}</div></div>`}).join("")}</div>`;
  // ordre de coupe lu dans la semaine (v54 : le texte fixe « Push, puis Pull, puis jambes » datait d'avant les Full body du 23/11)
  const cuts=D.flatMap((d,i)=>d.items.filter(x=>x.cut&&!x.cancel).map(x=>({n:x.cut,t:`${x.t} du ${JOURSL[i]}`}))).sort((a,b)=>a.n-b.n);
  h+=`<p class="small muted">Si la semaine déraille, on coupe dans l'ordre des « Coupe » : ${cuts.length?esc(cuts.map(c=>c.t).join(", puis ")):"rien à couper cette semaine"}. Les box et les EF ne sautent pas : on les déplace.</p>`;
@@ -880,7 +890,7 @@ function renderSemaine(){
   <div class="row"><button class="btn" id="rsave" ${DB?"":"disabled"}>Enregistrer</button><span class="muted small" id="rmsg">${esc(RESS_MSG||(DB?"":"Enregistrement indisponible dans cette vue"))}</span></div></div>`;
  h+=pushBlock();
  h+=`<div class="block"><h3>Envoyer à mon coach</h3><p class="muted small">Tes séances salle, ressentis, repas importés, séances déplacées, annulées ou ajoutées des 7 derniers jours et ta semaine type, prêts à coller dans la conversation Claude.</p><div class="row"><button class="btn" id="sendc">Partager mes saisies</button><span class="muted small" id="sendmsg"></span></div></div>`;
- h+=`<p class="small muted" style="text-align:center">Version 55 · 03/12</p>`;
+ h+=`<p class="small muted" style="text-align:center">Version 56 · 03/12</p>`;
  const el=$("#v-semaine");el.innerHTML=h;
  el.querySelectorAll("[data-wk]").forEach(b=>b.onclick=()=>{WI=Math.max(0,Math.min(WEEKS.length-1,WI+ +b.dataset.wk));renderSemaine()});
  el.querySelectorAll("[data-salle]").forEach(b=>b.onclick=()=>{openSalle(b.dataset.salle)});
