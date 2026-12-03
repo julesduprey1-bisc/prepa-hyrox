@@ -577,7 +577,8 @@ function toItem(a){const s=a.summary||{};const st=a.start_local||"";
  return {id:String(a.id),n:a.name||"",t:a.sport_type||"",d:st.slice(0,10),h:st.slice(11,16),km:Math.round((s.distance||0)/10)/100,min:Math.round((s.moving_time||0)/6)/10,re:s.relative_effort??null}}
 function kind(x){const t=x.t,n=x.n||"";
  if(t==="Run"||t==="TrailRun"||t==="VirtualRun"){if(/hyrox\s*race/i.test(n))return "course";if(/marche/i.test(n)||(x.min!=null&&x.min<10))return "marche";return "run"}
- if(t==="HighIntensityIntervalTraining"||t==="Crossfit")return x.min!=null&&x.min<10?"autre":"box"; // moins de 10' : échauffement ou essai, pas une box
+ // « HybridRacing » = type HYROX de Strava (montre de Jules depuis le 01/12 : « HYROX TRAINING », vue « Manqué » avant la v55)
+ if(t==="HighIntensityIntervalTraining"||t==="Crossfit"||t==="HybridRacing")return x.min!=null&&x.min<10?"autre":"box"; // moins de 10' : échauffement ou essai, pas une box
  if(t==="PhysicalTherapy"||/kin[ée]/i.test(n))return "kine";
  if(t==="WeightTraining"||t==="Workout"){
   if(x.d&&!(x.s||typeSalle(n))){const c=kineCtx(x.d);if(c.kine&&(!c.salle||(x.h>="09:45"&&x.h<="11:45")))return "kine"}
@@ -879,7 +880,7 @@ function renderSemaine(){
   <div class="row"><button class="btn" id="rsave" ${DB?"":"disabled"}>Enregistrer</button><span class="muted small" id="rmsg">${esc(RESS_MSG||(DB?"":"Enregistrement indisponible dans cette vue"))}</span></div></div>`;
  h+=pushBlock();
  h+=`<div class="block"><h3>Envoyer à mon coach</h3><p class="muted small">Tes séances salle, ressentis, repas importés, séances déplacées, annulées ou ajoutées des 7 derniers jours et ta semaine type, prêts à coller dans la conversation Claude.</p><div class="row"><button class="btn" id="sendc">Partager mes saisies</button><span class="muted small" id="sendmsg"></span></div></div>`;
- h+=`<p class="small muted" style="text-align:center">Version 54 · 28/11</p>`;
+ h+=`<p class="small muted" style="text-align:center">Version 55 · 03/12</p>`;
  const el=$("#v-semaine");el.innerHTML=h;
  el.querySelectorAll("[data-wk]").forEach(b=>b.onclick=()=>{WI=Math.max(0,Math.min(WEEKS.length-1,WI+ +b.dataset.wk));renderSemaine()});
  el.querySelectorAll("[data-salle]").forEach(b=>b.onclick=()=>{openSalle(b.dataset.salle)});
