@@ -68,7 +68,13 @@
     "km": 0.0,
     "min": 70.2,
     "re": 103,
-    "s": null
+    "s": null,
+    "kb": 3.6,
+    "wod": {
+     "t": "course 3,6 km · 192 wall balls · 96 burpee box jumps",
+     "j": 2,
+     "jt": "192 wall balls, 96 burpee box jumps"
+    }
    },
    {
     "id": "21134560667",
@@ -79,7 +85,12 @@
     "km": 0.0,
     "min": 45.0,
     "re": 107,
-    "s": null
+    "s": null,
+    "wod": {
+     "t": "200 m de farmers carry · 80 m de fentes · 75 wall balls · 40 burpees · ergs : SkiErg, Echo Bike, vélo, rameur",
+     "j": 2,
+     "jt": "80 m de fentes, 75 wall balls"
+    }
    },
    {
     "id": "21132907006",
@@ -101,7 +112,12 @@
     "km": 0.0,
     "min": 33.9,
     "re": 102,
-    "s": null
+    "s": null,
+    "wod": {
+     "t": "140 burpees · 220 fentes · ergs : SkiErg, rameur, Echo Bike, vélo",
+     "j": 2,
+     "jt": "220 fentes"
+    }
    },
    {
     "id": "21110603443",
@@ -234,7 +250,12 @@
     "min": 49.5,
     "re": 72,
     "s": null,
-    "kb": 1.6
+    "kb": 2.2,
+    "wod": {
+     "t": "course 2,2 km · 36 burpee box jumps · 150 squats · ergs : SkiErg, rameur",
+     "j": 2,
+     "jt": "36 burpee box jumps, 150 squats"
+    }
    },
    {
     "id": "20999029046",
@@ -267,7 +288,12 @@
     "km": 0.0,
     "min": 30.0,
     "re": 86,
-    "s": null
+    "s": null,
+    "wod": {
+     "t": "48 devil press · 90 wall balls · ergs : Echo Bike, SkiErg",
+     "j": 1,
+     "jt": "90 wall balls"
+    }
    },
    {
     "id": "20947472869",
@@ -323,7 +349,12 @@
     "min": 35.4,
     "re": 107,
     "s": null,
-    "kb": 2.0
+    "kb": 1.0,
+    "wod": {
+     "t": "course 1 km · 120 sit-ups · 90 step-ups · 60 box jumps · ergs : Echo Bike, SkiErg, machines",
+     "j": 2,
+     "jt": "90 step-ups, 60 box jumps"
+    }
    },
    {
     "id": "20933280755",
@@ -411,7 +442,12 @@
     "km": 0.0,
     "min": 34.6,
     "re": 76,
-    "s": null
+    "s": null,
+    "wod": {
+     "t": "45 step-ups · sled push · 45 burpees · 45 wall balls · ergs : vélo, Echo Bike, rameur, SkiErg",
+     "j": 1,
+     "jt": "45 step-ups, sled push, 45 wall balls"
+    }
    },
    {
     "id": "20777992460",
@@ -478,7 +514,12 @@
     "min": 34.0,
     "re": 112,
     "s": null,
-    "kb": 2.4
+    "kb": 2.4,
+    "wod": {
+     "t": "course 2,4 km · 90 squats · 90 burpees · ergs : vélo, SkiErg, rameur",
+     "j": 1,
+     "jt": "90 squats"
+    }
    },
    {
     "id": "20738902646",
@@ -743,7 +784,12 @@
     "min": 40.6,
     "re": 110,
     "s": null,
-    "kb": 1.8
+    "kb": 1.8,
+    "wod": {
+     "t": "course 1,8 km · burpee box jumps · 36 squats · fentes · ergs : rameur, SkiErg, vélo, Echo Bike",
+     "j": 2,
+     "jt": "burpee box jumps, 36 squats, fentes"
+    }
    },
    {
     "id": "20565000190",
@@ -796,7 +842,12 @@
     "km": 0.0,
     "min": 36.2,
     "re": 69,
-    "kb": 0.8
+    "kb": 0.8,
+    "wod": {
+     "t": "course 0,8 km · sled push · sled pull · 60 burpees · 100 wall balls · ergs : SkiErg, rameur",
+     "j": 1,
+     "jt": "sled push, 100 wall balls"
+    }
    },
    {
     "id": "20314512366",
@@ -807,7 +858,12 @@
     "km": 0.0,
     "min": 37.2,
     "re": 109,
-    "kb": 2.0
+    "kb": 2.0,
+    "wod": {
+     "t": "course 2 km · 80 m de burpee broad jumps · 80 m de fentes · 100 wall balls · ergs : SkiErg, rameur",
+     "j": 2,
+     "jt": "80 m de burpee broad jumps, 80 m de fentes, 100 wall balls"
+    }
    },
    {
     "id": "20307781384",
@@ -847,7 +903,12 @@
     "h": "18:31",
     "km": 0.0,
     "min": 35.5,
-    "re": 81
+    "re": 81,
+    "wod": {
+     "t": "sled push · navettes · fentes · ergs : rameur, SkiErg",
+     "j": 2,
+     "jt": "sled push, fentes"
+    }
    },
    {
     "id": "20270191855",
@@ -918,7 +979,12 @@
     "km": 0.0,
     "min": 42.8,
     "re": 97,
-    "kb": 4.8
+    "kb": 4.8,
+    "wod": {
+     "t": "course 4,8 km · 80 push press · 160 fentes · 120 snatch",
+     "j": 2,
+     "jt": "160 fentes"
+    }
    },
    {
     "id": "20128065142",
@@ -939,7 +1005,12 @@
     "km": 0.0,
     "min": 39.8,
     "re": 43,
-    "kb": 0.8
+    "kb": 0.8,
+    "wod": {
+     "t": "course 0,8 km · sled pull · sled push · 32 curls · 160 m de farmers carry · 32 burpee broad jumps · 48 floor press",
+     "j": 1,
+     "jt": "sled push, 32 burpee broad jumps"
+    }
    },
    {
     "id": "20099271022",
@@ -1020,7 +1091,12 @@
     "km": 0.0,
     "min": 40.5,
     "re": 78,
-    "kb": 1.6
+    "kb": 1.6,
+    "wod": {
+     "t": "course 1,6 km · 80 thrusters · 48 burpee box jumps · ergs : vélo, rameur, Echo Bike, SkiErg",
+     "j": 1,
+     "jt": "80 thrusters, 48 burpee box jumps"
+    }
    },
    {
     "id": "19987612457",
@@ -1080,7 +1156,12 @@
     "h": "12:10",
     "km": 0.0,
     "min": 20.0,
-    "re": null
+    "re": null,
+    "wod": {
+     "t": "30 ground to overhead · 60 thrusters · 90 burpees · 60 tractions · 30 sit-ups",
+     "j": 1,
+     "jt": "60 thrusters"
+    }
    },
    {
     "id": "19904468855",
@@ -1150,7 +1231,12 @@
     "h": "18:34",
     "km": 0.0,
     "min": 33.3,
-    "re": 89
+    "re": 89,
+    "wod": {
+     "t": "150 fentes · 135 sit-ups · 60 burpees · ergs : machines",
+     "j": 2,
+     "jt": "150 fentes"
+    }
    },
    {
     "id": "19797121686",
