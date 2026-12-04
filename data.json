@@ -1,9 +1,20 @@
 {
- "maj": "2026-12-03T21:55",
+ "maj": "2026-12-04T21:55",
  "strava": {
-  "maj": "2026-12-03T21:55",
+  "maj": "2026-12-04T21:55",
   "source": "Strava list_activities, du 01/07 au 12/10/2026",
   "items": [
+   {
+    "id": "21228178170",
+    "n": "HIIT dans l'après-midi",
+    "t": "HighIntensityIntervalTraining",
+    "d": "2026-12-04",
+    "h": "17:41",
+    "km": 0.0,
+    "min": 23.5,
+    "re": 41,
+    "s": null
+   },
    {
     "id": "21217405984",
     "n": "HYROX TRAINING DUO",
