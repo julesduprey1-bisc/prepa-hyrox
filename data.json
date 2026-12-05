@@ -1,7 +1,7 @@
 {
- "maj": "2026-12-04T21:55",
+ "maj": "2026-12-05T21:55",
  "strava": {
-  "maj": "2026-12-04T21:55",
+  "maj": "2026-12-05T21:55",
   "source": "Strava list_activities, du 01/07 au 12/10/2026",
   "items": [
    {
@@ -13,7 +13,11 @@
     "km": 0.0,
     "min": 23.5,
     "re": 41,
-    "s": null
+    "s": null,
+    "wod": {
+     "t": "navettes · tractions · 40 burpees · ergs : rameur, SkiErg",
+     "j": 0
+    }
    },
    {
     "id": "21217405984",
