@@ -1,9 +1,37 @@
 {
- "maj": "2026-12-07T21:55",
+ "maj": "2026-12-08T21:55",
  "strava": {
-  "maj": "2026-12-07T21:55",
+  "maj": "2026-12-08T21:55",
   "source": "Strava list_activities, du 01/07 au 12/10/2026",
   "items": [
+   {
+    "id": "21276436780",
+    "n": "🔥 WOD HYROX",
+    "t": "HybridRacing",
+    "d": "2026-12-08",
+    "h": "18:32",
+    "km": 0.0,
+    "min": 39.4,
+    "re": 59,
+    "s": null,
+    "kb": 1.6,
+    "wod": {
+     "t": "course 1,6 km · sled push · fentes · 48 burpee box jumps",
+     "j": 2,
+     "jt": "sled push, fentes, 48 burpee box jumps"
+    }
+   },
+   {
+    "id": "21271170268",
+    "n": "Kiné",
+    "t": "WeightTraining",
+    "d": "2026-12-08",
+    "h": "10:42",
+    "km": 0.0,
+    "min": 66.8,
+    "re": 6,
+    "s": null
+   },
    {
     "id": "21246685298",
     "n": "WU @7’45 <122 BPM / EF @7’19 <140 BPM",
