@@ -1,13 +1,40 @@
 {
- "maj": "2026-12-10T17:38",
+ "maj": "2026-12-10T18:38",
  "strava": {
-  "maj": "2026-12-10T17:38",
+  "maj": "2026-12-10T18:38",
   "source": "Strava list_activities, du 01/07 au 12/10/2026",
   "items": [
    {
+    "id": "21299500133",
+    "n": "Kiné",
+    "t": "PhysicalTherapy",
+    "d": "2026-12-10",
+    "h": "17:57",
+    "km": 0.0,
+    "min": 33.9,
+    "re": 5,
+    "s": null
+   },
+   {
+    "id": "21299284484",
+    "n": "HYROX TRAINING",
+    "t": "HybridRacing",
+    "d": "2026-12-10",
+    "h": "17:25",
+    "km": 0.0,
+    "min": 32.6,
+    "re": 78,
+    "s": null,
+    "wod": {
+     "t": "24 fentes · 36 squats · ergs : vélo, Echo Bike",
+     "j": 1,
+     "jt": "24 fentes, 36 squats"
+    }
+   },
+   {
     "id": "21295554556",
-    "n": "Entraînement aux poids le matin",
-    "t": "WeightTraining",
+    "n": "Kiné",
+    "t": "PhysicalTherapy",
     "d": "2026-12-10",
     "h": "10:47",
     "km": 0.0,
