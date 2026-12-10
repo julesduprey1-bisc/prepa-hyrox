@@ -1,9 +1,20 @@
 {
- "maj": "2026-12-10T11:38",
+ "maj": "2026-12-10T12:38",
  "strava": {
-  "maj": "2026-12-10T11:38",
+  "maj": "2026-12-10T12:38",
   "source": "Strava list_activities, du 01/07 au 12/10/2026",
   "items": [
+   {
+    "id": "21295554556",
+    "n": "Entraînement aux poids le matin",
+    "t": "WeightTraining",
+    "d": "2026-12-10",
+    "h": "10:47",
+    "km": 0.0,
+    "min": 58.6,
+    "re": 10,
+    "s": null
+   },
    {
     "id": "21288166439",
     "n": "WU 5’ >130 BPM / EF 35’ >142 BPM / 6* ON 15’ 85% VMAX OFF 1’15 WALK",
