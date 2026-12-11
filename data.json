@@ -1,9 +1,25 @@
 {
- "maj": "2026-12-11T09:38",
+ "maj": "2026-12-11T10:38",
  "strava": {
-  "maj": "2026-12-11T09:38",
+  "maj": "2026-12-11T10:38",
   "source": "Strava list_activities, du 01/07 au 12/10/2026",
   "items": [
+   {
+    "id": "21305895861",
+    "n": "WOD",
+    "t": "Crossfit",
+    "d": "2026-12-11",
+    "h": "09:41",
+    "km": 0.0,
+    "min": 23.4,
+    "re": 30,
+    "s": null,
+    "wod": {
+     "t": "30 thrusters · 9 squats · ergs : machines",
+     "j": 1,
+     "jt": "30 thrusters, 9 squats"
+    }
+   },
    {
     "id": "21299500133",
     "n": "Kiné",
