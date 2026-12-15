@@ -1,9 +1,20 @@
 {
- "maj": "2026-12-15T11:38",
+ "maj": "2026-12-15T12:38",
  "strava": {
-  "maj": "2026-12-15T11:38",
+  "maj": "2026-12-15T12:38",
   "source": "Strava list_activities, du 01/07 au 12/10/2026",
   "items": [
+   {
+    "id": "21352311612",
+    "n": "Entraînement aux poids le matin",
+    "t": "WeightTraining",
+    "d": "2026-12-15",
+    "h": "10:38",
+    "km": 0.0,
+    "min": 83.8,
+    "re": 8,
+    "s": null
+   },
    {
     "id": "21317082780",
     "n": "5’ WARM-UP @ 6’59/km",
