@@ -1,12 +1,34 @@
 {
- "maj": "2026-12-15T18:38",
+ "maj": "2026-12-15T19:38",
  "strava": {
-  "maj": "2026-12-15T18:38",
+  "maj": "2026-12-15T19:38",
   "source": "Strava list_activities, du 01/07 au 12/10/2026",
   "items": [
    {
+    "id": "21357231845",
+    "n": "WOD HYROX",
+    "t": "HighIntensityIntervalTraining",
+    "d": "2026-12-15",
+    "h": "18:32",
+    "km": 0.0,
+    "min": 35.1,
+    "re": 65,
+    "s": null
+   },
+   {
+    "id": "21357231863",
+    "n": "Marche dans l'après-midi",
+    "t": "Walk",
+    "d": "2026-12-15",
+    "h": "13:25",
+    "km": 3.71,
+    "min": 57.0,
+    "re": 5,
+    "s": null
+   },
+   {
     "id": "21352311612",
-    "n": "Entraînement aux poids le matin",
+    "n": "Kiné",
     "t": "WeightTraining",
     "d": "2026-12-15",
     "h": "10:38",
