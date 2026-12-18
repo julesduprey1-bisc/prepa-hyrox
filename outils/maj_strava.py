@@ -83,6 +83,17 @@ MOUVEMENTS = [  # (clé, libellé, motif, jambes : True / False, None = machine)
     ("tractions", "tractions", r"pull[\s-]*ups?|tractions?", False),
     ("curls", "curls", r"curls?\b", False),
     ("situps", "sit-ups", r"sit[\s-]*ups?", False),
+    ("deadlift", "soulevés de terre", r"deadlifts?|soulev[ée]s?\s+de\s+terre", True),
+    ("clean", "cleans", r"(?:power\s+|squat\s+|hang\s+)?cleans?(?:\s*(?:&|and|et)\s*jerks?)?", True),
+    ("kbswing", "kettlebell swings", r"(?:kb\s+|kettlebell\s+|russian\s+|american\s+)?swings?", True),
+    ("du", "double unders", r"double[\s-]*unders?|single[\s-]*unders?|sauts?\s+[àa]\s+la\s+corde", False),
+    ("t2b", "toes to bar", r"toes?[\s-]*to[\s-]*bar|\bt2b\b", False),
+    ("hspu", "handstand push-ups", r"handstand\s+push[\s-]*ups?|\bhspu\b", False),
+    ("muscleup", "muscle-ups", r"muscle[\s-]*ups?", False),
+    ("pompes", "pompes", r"push[\s-]*ups?|pompes?", False),
+    ("dips", "dips", r"\bdips?\b", False),
+    ("corde", "montées de corde", r"rope\s+climbs?|mont[ée]es?\s+(?:de|à\s+la)\s+corde", False),
+    ("wallwalk", "wall walks", r"wall\s*walks?", False),
     ("echo", "Echo Bike", r"echo\s*bike|assault\s*bike|air\s*bike", None),
     ("ski", "SkiErg", r"ski\s*erg|\bski\b", None),
     ("bike", "vélo", r"bike\s*erg|\bbike\b", None),
@@ -114,7 +125,11 @@ def _ligne(ligne, mult, defaut):
     trouves.sort()
     mouv, fin = [], 0
     for s, e, k in trouves:
-        n = NOMBRE.search(SEP.split(ligne[fin:s])[-1])
+        av = SEP.split(ligne[fin:s])[-1]
+        sch = re.search(r"(\d+(?:\s*-\s*\d+)+)\s*(?:reps?)?\s*(?:[^\W\d_][\w'’.-]*\s*){0,3}$", av, re.I)
+        if sch:  # « 21-15-9 thrusters / pull-ups » : 45 de chaque
+            defaut = sum(int(v) for v in re.findall(r"\d+", sch.group(1)))
+        n = None if sch else NOMBRE.search(av)
         if k in SANS_VOLUME:
             mouv.append((k, None, ""))
         elif n:
@@ -124,7 +139,8 @@ def _ligne(ligne, mult, defaut):
             q = _nombre(n.group(1)) * (1000 if u == "km" else 1) * mult
             mouv.append((k, q, "m" if u in ("m", "km") else ("cal" if u.startswith("cal") else "")))
         else:
-            mouv.append((k, defaut * mult if defaut else None, ""))
+            ap = re.match(r"\s*(\d+)\s*[x×]\s*(\d+)", ligne[e:])  # « Back squat 5x5 » = 25 reps
+            mouv.append((k, int(ap.group(1)) * int(ap.group(2)) * mult if ap else (defaut * mult if defaut else None), ""))
         fin = e
     km = 0.0
     if not NAVETTE.search(ligne):
@@ -142,24 +158,29 @@ def _analyse(texte):
     lignes = [x.strip() for x in texte.splitlines()]
     i_tot = next((i for i, x in enumerate(lignes) if TOTAUX.search(x)), None)
     prog, tot = (lignes[:i_tot], lignes[i_tot:]) if i_tot is not None else (lignes, [])
-    ordre, entrees, km, tours, defaut, vu, tours_avant = [], [], 0.0, 1, None, False, False
+    ordre, entrees, km, tours, defaut, vu, tours_avant, tours_vu = [], [], 0.0, 1, None, False, False, False
     for x in prog:
         if not x:
             continue
         if vu and RESULTAT.search(x):
             break
+        sl = re.match(r"^\W*(\d+(?:\s*-\s*\d+)+)\s*(?:reps?)?\W*$", x, re.I)  # « 21-15-9 » seul sur sa ligne
+        if sl and not vu:
+            defaut = sum(int(v) for v in re.findall(r"\d+", sl.group(1)))
+            continue
         t = TOURS.search(x)
         if t and not _ligne(x, 1, None)[0] and not COURSE.search(x):
             n = int(t.group(1))
             if vu and not tours_avant:  # « 6 tours – 30 min » écrit après les mouvements : vaut pour tout le WOD
                 entrees = [(k, None if q is None else q * n, u) for k, q, u in entrees]
                 km *= n
-            tours, defaut, tours_avant = n, None, tours_avant or not vu
+            tours, defaut, tours_avant, tours_vu = n, None, tours_avant or not vu, True
             continue
         s = SCHEMA.search(x)
         if s:
             defaut = sum(int(v) for v in re.findall(r"\d+", s.group(1)))
         lab = TLAB.match(x)
+        tours_vu = tours_vu or bool(lab)
         mult = len(re.findall(r"T\d+", lab.group(1), re.I)) if lab else tours
         mouv, k_l = _ligne(x, mult, None if s else defaut)
         vu = vu or bool(mouv) or k_l > 0
@@ -187,7 +208,8 @@ def _analyse(texte):
                 n_tot[k] = n_tot.get(k, 0) + q
         km_tot += k_l
     n = {k: n_tot.get(k, n_prog.get(k)) for k in ordre}
-    return {"ordre": ordre, "n": n, "u": unites, "km": round(km_tot or km, 1)}
+    amrap = bool(re.search(r"\bamrap\b", texte, re.I)) and not tours_vu and not tot
+    return {"ordre": ordre, "n": n, "u": unites, "km": round(km_tot or km, 1), "amrap": amrap}
 
 
 def lire_wod(a):
@@ -227,7 +249,7 @@ def lire_wod(a):
     f_n = r["n"].get("fentes") or 0
     autres = sum(r["n"][k] or 0 for k in presents if k not in ("fentes", "sledpush"))
     j = 0 if not presents else 2 if (f_inconnu or f_n >= 60 or autres >= 150 or (f_n >= 30 and autres >= 60)) else 1
-    w = {"t": " · ".join(morceaux), "j": j}
+    w = {"t": ("AMRAP, par tour : " if r["amrap"] else "") + " · ".join(morceaux), "j": j}
     if presents:
         w["jt"] = ", ".join(txt(k) for k in presents)
     return km, w

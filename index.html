@@ -267,6 +267,11 @@ button.set[aria-pressed="true"] .lbl{text-decoration:line-through}
 .chipbtn.danger{border-color:var(--miss);color:var(--miss)}
 .chipbtn[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .chipbtn:disabled{cursor:default}
+.wodform label{display:flex;flex-direction:column;gap:4px}
+.wodform input[type=text],.wodform input[type=time]{min-height:44px;border-radius:10px;border:2px solid var(--line);background:transparent;color:var(--ink);font:400 16px var(--font-b);padding:0 10px}
+.wodform input[type=text]{width:100%}
+.wodform textarea{min-height:9em}
+.wodform .step{margin-top:4px}
 .addlink{align-self:flex-start}
 .wodkm{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0}
 .step.sm button{width:34px;min-height:36px;font-size:19px}
@@ -439,7 +444,7 @@ const PROG0=[{from:"2026-11-23",le:"2026-11-23",slots:[
  {id:"full3",d:6,k:"muscu",salle:"full",t:"Full body",sub:"En salle, tout le corps ; la veille du Full body du lundi : charges un cran en dessous",cut:1},
  {id:"run3",d:6,k:"run",src:"dim",lock:true,sub:"La plus longue de la semaine"}]}];
 const NOTE_SLOT={0:"push",1:"box1",2:"pull",3:"box2",4:"legs",5:"run2",6:"run3"}; // notes du programme : jour d'origine → séance
-const TYPES={kine:{l:"Kiné",it:{k:"kine",t:"Kiné",lock:true}},box:{l:"Box",it:{k:"box",t:"Box HYROX",lock:true}},ef:{l:"EF",it:{k:"run",t:"EF"}},
+const TYPES={kine:{l:"Kiné",it:{k:"kine",t:"Kiné",lock:true}},box:{l:"Box",it:{k:"box",t:"Box HYROX",lock:true}},wod:{l:"WOD CrossFit",it:{k:"box",t:"WOD CrossFit"}},ef:{l:"EF",it:{k:"run",t:"EF"}},
  push:{l:"Push",it:{k:"muscu",salle:"push",t:"Push + abdos"}},pull:{l:"Pull",it:{k:"muscu",salle:"pull",t:"Pull + abdos"}},
  legs:{l:"Jambes",it:{k:"muscu",salle:"legs",t:"Jambes + épaules"}},full:{l:"Full body salle",it:{k:"muscu",salle:"full",t:"Full body",sub:"En salle, tout le corps, environ 95'"}},fullpdc:{l:"Full body sans salle",it:{k:"muscu",salle:"fullpdc",t:"Full body sans salle",sub:"Poids du corps, environ 40'"}},marche:{l:"Marche",it:{k:"marche",t:"Marche"}},hyx:{l:"Run HYROX sans salle",it:{k:"run",hyx:true,t:"Run HYROX sans salle",min:40}}};
 const RANK={kine:0,muscu:1,run:2,marche:3,box:4,repos:9};
@@ -576,6 +581,93 @@ let LIVE={state:"off",items:[],at:null,code:null};
 function toItem(a){const s=a.summary||{};const st=a.start_local||"";
  return {id:String(a.id),n:a.name||"",t:a.sport_type||"",d:st.slice(0,10),h:st.slice(11,16),km:Math.round((s.distance||0)/10)/100,min:Math.round((s.moving_time||0)/6)/10,re:s.relative_effort??null}}
 function isBoxT(t){return /^(HighIntensityIntervalTraining|Crossfit|HybridRacing)$|hiit|hyrox|crossfit/i.test(t||"")}
+/* ===== Contenu d'un WOD (v59, 18/12 — Jules : « que je puisse te rentrer le WOD en détail […] au CrossFit je ne peux pas
+   toujours enregistrer avec Strava ») : même lecture que outils/maj_strava.py (lire_wod), pour les WOD saisis dans l'app.
+   Mouvements connus et nombres seulement ; tours (« 3 tours », « 2 sets », « A — 5 rounds », « T1 & T2 : », « (9-15-21) »,
+   « 6 tours » écrit après), arrêt aux résultats, section « Volume total » / « Bilan » prioritaire. */
+const WOD_MOUV=[ // [clé, libellé, motif, jambes : true / false, null = machine]
+ ["bbj","burpee broad jumps","burpees?\\s+broad\\s+jumps?",true],
+ ["bbox","burpee box jumps","burpees?\\s+(?:db\\s+)?box\\s+(?:jumps?|step\\s*overs?)",true],
+ ["burpees","burpees","burpees?(?:\\s+(?:to\\s+)?plate|\\s+over\\s+(?:the\\s+)?row(?:er)?)?",false],
+ ["sledpush","sled push","sled\\s+push",true],["sledpull","sled pull","sled\\s+pull",false],
+ ["farmers","farmers carry","farmers?(?:\\s+(?:carry|hold))?|port[ée]s?\\s+(?:du\\s+)?fermier",false],
+ ["wallballs","wall balls","wall\\s*balls?",true],["fentes","fentes","lunge\\w*|fentes?",true],
+ ["stepups","step-ups","step[\\s-]*ups?",true],["boxjumps","box jumps","box\\s+jumps?",true],
+ ["thrusters","thrusters","thrusters?",true],["squats","squats","squats?",true],
+ ["navettes","navettes","shuttle\\s*runs?|navettes?",false],["devil","devil press","devil\\s+press",false],
+ ["pushpress","push press","push\\s+press",false],["floorpress","floor press","floor\\s+press",false],
+ ["snatch","snatch","snatch\\w*",false],["g2o","ground to overhead","ground\\s+to\\s+overhead",false],
+ ["tractions","tractions","pull[\\s-]*ups?|tractions?",false],["curls","curls","curls?\\b",false],
+ ["situps","sit-ups","sit[\\s-]*ups?",false],
+ ["deadlift","soulevés de terre","deadlifts?|soulev[ée]s?\\s+de\\s+terre",true],
+ ["clean","cleans","(?:power\\s+|squat\\s+|hang\\s+)?cleans?(?:\\s*(?:&|and|et)\\s*jerks?)?",true],
+ ["kbswing","kettlebell swings","(?:kb\\s+|kettlebell\\s+|russian\\s+|american\\s+)?swings?",true],
+ ["du","double unders","double[\\s-]*unders?|single[\\s-]*unders?|sauts?\\s+[àa]\\s+la\\s+corde",false],
+ ["t2b","toes to bar","toes?[\\s-]*to[\\s-]*bar|\\bt2b\\b",false],
+ ["hspu","handstand push-ups","handstand\\s+push[\\s-]*ups?|\\bhspu\\b",false],
+ ["muscleup","muscle-ups","muscle[\\s-]*ups?",false],
+ ["pompes","pompes","push[\\s-]*ups?|pompes?",false],
+ ["dips","dips","\\bdips?\\b",false],
+ ["corde","montées de corde","rope\\s+climbs?|mont[ée]es?\\s+(?:de|à\\s+la)\\s+corde",false],
+ ["wallwalk","wall walks","wall\\s*walks?",false],
+ ["echo","Echo Bike","echo\\s*bike|assault\\s*bike|air\\s*bike",null],
+ ["ski","SkiErg","ski\\s*erg|\\bski\\b",null],["bike","vélo","bike\\s*erg|\\bbike\\b",null],
+ ["row","rameur","row\\s*erg|\\brow\\b|rameur",null],["machines","machines","\\bmachines?\\b|\\bergs?\\b",null]]
+ .map(([k,l,m,j])=>({k,l,rx:new RegExp(m,"gi"),j}));
+const WOD_RX={course:/\brun\b|running|\bcourse\b|🏃/i,navette:/shuttle|navette/i,tours:/(\d+)\s*(?:rounds?|tours?|sets?|séries)\b/i,
+ dist:/(\d{1,2}[ \u202f\u00a0.]\d{3}(?!\d)|\d+(?:[.,]\d+)?)\s*(km|m)\b/gi,fois:/(\d+)\s*[x×]\s*$/i,
+ totaux:/^\W*(?:volume\s+total|bilan|total)\b/i,resultat:/^\W*(?:score|r[ée]sultat|ton\s+r[ée]sultat|time\s*:|tc\s*:|r[ée]alis[ée]|dernier\s+tour)/i,
+ schema:/\((\d+(?:\s*-\s*\d+)+)\)/,tlab:/^\W*(T\d+(?:\s*(?:&|et|-|\/|,)\s*T\d+)*)\s*:/i,sep:/[\/+|;•*→:]|\s[-–—]\s/,
+ nombre:/(\d{1,2}[ \u202f\u00a0]\d{3}(?!\d)|\d+(?:[.,]\d+)?)\s*(km|m|cal|calories|reps?)?\s*(?:\p{L}[\p{L}\d_'’.-]*\s*){0,3}$/iu};
+const WOD_SANS_VOL=["sledpush","sledpull","navettes"],WOD_EN_M=["fentes","farmers","bbj"],WOD_ERG=["ski","row","bike","echo"];
+function wodNb(t){return parseFloat(t.replace(/[ \u202f\u00a0]/g,"").replace(",","."))}
+function wodLigne(ligne,mult,defaut){let masque=ligne;const tr=[];
+ WOD_MOUV.forEach(m=>{for(const x of masque.matchAll(m.rx))tr.push([x.index,x.index+x[0].length,m.k]);masque=masque.replace(m.rx,s=>" ".repeat(s.length))});
+ tr.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const mouv=[];let fin=0;
+ tr.forEach(([s,e,k])=>{const av=ligne.slice(fin,s).split(WOD_RX.sep).pop(),sch=av.match(/(\d+(?:\s*-\s*\d+)+)\s*(?:reps?)?\s*(?:\p{L}[\p{L}\d_'’.-]*\s*){0,3}$/iu),n=sch?null:av.match(WOD_RX.nombre);
+  if(sch)defaut=sch[1].match(/\d+/g).reduce((a,b)=>a+ +b,0); // « 21-15-9 thrusters / pull-ups » : 45 de chaque
+  if(WOD_SANS_VOL.includes(k))mouv.push([k,null,""]);
+  else if(n){let u=(n[2]||"").toLowerCase();if((u==="m"||u==="km")&&!WOD_EN_M.includes(k)&&!WOD_ERG.includes(k))u="";
+   mouv.push([k,wodNb(n[1])*(u==="km"?1000:1)*mult,u==="m"||u==="km"?"m":u.startsWith("cal")?"cal":""])}
+  else{const a=ligne.slice(e).match(/^\s*(\d+)\s*[x×]\s*(\d+)/); // « Back squat 5x5 » = 25 reps
+   mouv.push([k,a?a[1]*a[2]*mult:(defaut?defaut*mult:null),""])}fin=e});
+ let km=0;if(!WOD_RX.navette.test(ligne))ligne.split(/[+|;•]|\s\/\s/).forEach(seg=>{if(!WOD_RX.course.test(seg))return;
+  for(const d of seg.matchAll(WOD_RX.dist)){const v=/^\d{1,2}[ \u202f\u00a0.]\d{3}$/.test(d[1])?wodNb(d[1].replace(/\./g,"")):wodNb(d[1]),f=seg.slice(0,d.index).match(WOD_RX.fois);
+   km+=(d[2].toLowerCase()==="km"?v:v/1000)*(f?+f[1]:mult)}});
+ return [mouv,km]}
+function wodAnalyse(texte){const L=texte.split(/\r?\n/).map(x=>x.trim()),it=L.findIndex(x=>WOD_RX.totaux.test(x));
+ const prog=it>=0?L.slice(0,it):L,tot=it>=0?L.slice(it):[];let ordre=[],ent=[],km=0,tours=1,defaut=null,vu=false,avant=false,toursVu=false;
+ for(const x of prog){if(!x)continue;if(vu&&WOD_RX.resultat.test(x))break;
+  const sl=x.match(/^\W*(\d+(?:\s*-\s*\d+)+)\s*(?:reps?)?\W*$/i); // « 21-15-9 » seul sur sa ligne : reps de chaque mouvement
+  if(sl&&!vu){defaut=sl[1].match(/\d+/g).reduce((a,b)=>a+ +b,0);continue}
+  const t=x.match(WOD_RX.tours);
+  if(t&&!wodLigne(x,1,null)[0].length&&!WOD_RX.course.test(x)){const n=+t[1];
+   if(vu&&!avant){ent=ent.map(([k,q,u])=>[k,q==null?null:q*n,u]);km*=n}
+   avant=avant||!vu;tours=n;defaut=null;toursVu=true;continue}
+  const s=x.match(WOD_RX.schema);if(s)defaut=s[1].match(/\d+/g).reduce((a,b)=>a+ +b,0);
+  const lab=x.match(WOD_RX.tlab);if(lab)toursVu=true;const mult=lab?lab[1].match(/T\d+/gi).length:tours,[mv,kl]=wodLigne(x,mult,s?null:defaut);
+  vu=vu||mv.length>0||kl>0;ent.push(...mv);km+=kl}
+ const np={},nt={},un={};let kmt=0;
+ ent.forEach(([k,q,u])=>{if(!ordre.includes(k))ordre.push(k);if(u&&!un[k])un[k]=u;if(q!=null)np[k]=(np[k]||0)+q});
+ tot.forEach(x=>{x=x.replace(WOD_RX.totaux,"");if(!/^[\W_]*\d/.test(x))return;const [mv,kl]=wodLigne(x,1,null);
+  mv.forEach(([k,q,u])=>{if(!ordre.includes(k))ordre.push(k);if(u)un[k]=u;if(q!=null)nt[k]=(nt[k]||0)+q});kmt+=kl});
+ const n={};ordre.forEach(k=>{n[k]=k in nt?nt[k]:(k in np?np[k]:null)});
+ return {ordre,n,u:un,km:Math.round((kmt||km)*10)/10,amrap:/\bamrap\b/i.test(texte)&&!toursVu&&!tot.length}}
+function lireWod(texte){const r=wodAnalyse(texte||""),km=r.km>0&&r.km<=15?r.km:null,
+  kmT=km?[`course ${String(km).replace(".",",")} km`]:[];
+ if(!r.ordre.length)return {km,wod:km?{t:kmT[0],j:0}:null};
+ const M=Object.fromEntries(WOD_MOUV.map(m=>[m.k,m])),txt=k=>{const q=r.n[k],u=r.u[k]||"";if(q==null||M[k].j===null)return M[k].l;
+  const v=Math.round(q);return u==="m"?`${v} m de ${M[k].l}`:`${v} ${M[k].l}`};
+ const mor=[...kmT,...r.ordre.filter(k=>M[k].j!==null).map(txt)],e=r.ordre.filter(k=>M[k].j===null);
+ if(e.length)mor.push("ergs : "+e.map(k=>M[k].l).join(", "));
+ const pr=r.ordre.filter(k=>M[k].j===true),fi=pr.includes("fentes")&&r.n.fentes==null,fn=r.n.fentes||0,
+  au=pr.filter(k=>k!=="fentes"&&k!=="sledpush").reduce((s,k)=>s+(r.n[k]||0),0),
+  j=!pr.length?0:(fi||fn>=60||au>=150||(fn>=30&&au>=60))?2:1,w={t:(r.amrap?"AMRAP, par tour : ":"")+mor.join(" · "),j};
+ if(pr.length)w.jt=pr.map(txt).join(", ");
+ return {km,wod:w}}
+/* Effort d'un WOD saisi à la main (pas d'effort relatif Strava) : durée × (0,5 × RPE − 1,5), calé sur tes box Strava
+   (≈ 2,5 par minute à RPE 8 : 40' → ~100, ton habituel). */
+function reEstime(w){return Math.round((+w.min||45)*Math.max(0.3,0.5*(+w.rpe||7)-1.5))}
 function kind(x){const t=x.t,n=x.n||"";
  if(t==="Run"||t==="TrailRun"||t==="VirtualRun"){if(/hyrox\s*race/i.test(n))return "course";if(/marche/i.test(n)||(x.min!=null&&x.min<10))return "marche";return "run"}
  // Box = HIIT, CrossFit ou HYROX, quel que soit le type choisi sur la montre (Jules, 03/12 : « Que ce soit enregistré en
@@ -587,10 +679,25 @@ function kind(x){const t=x.t,n=x.n||"";
   if(t==="WeightTraining"||x.s||typeSalle(n))return "muscu"}
  if(t==="Walk"||t==="Hike")return "marche";
  return "autre"}
+let WODS=ld("prepa-wods",{}),WODF=null; // v59 : WOD saisis dans l'app (restent sur le téléphone) et formulaire ouvert
+function wodId(){let id;do id="w"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);while(WODS[id]);return id}
 function acts(){const m=new Map();
  ((SNAP&&SNAP.items)||[]).forEach(x=>m.set(String(x.id),x));
  LIVE.items.forEach(x=>m.set(x.id,x));
- return [...m.values()].map(x=>({...x,k:kind(x)})).sort((a,b)=>(b.d+b.h).localeCompare(a.d+a.h))}
+ const L=[...m.values()].map(x=>({...x,k:kind(x)}));
+ /* v59 (18/12 — Jules : « ajoute la possibilité, les autres jours que le mardi et le jeudi, de faire un WOD CrossFit, et que je
+    puisse te rentrer le WOD en détail […] au CrossFit je ne peux pas toujours enregistrer avec Strava »).
+    Texte accroché à une séance Strava (sid) : il la complète (contenu du WOD et course seulement si Strava n'en a pas),
+    l'effort reste celui de Strava. Sinon, s'il y a ce jour-là une box Strava sans texte saisi (heure inconnue ou à moins
+    de 2 h), il s'y accroche (séance arrivée sur Strava après coup). Sinon la séance existe seule, effort estimé (durée × RPE). */
+ const lies=new Set(Object.values(WODS).map(w=>w&&w.sid).filter(Boolean)),mn=h=>h?+h.slice(0,2)*60+ +h.slice(3,5):null;
+ Object.entries(WODS).sort((a,b)=>(a[1].d+(a[1].h||"")).localeCompare(b[1].d+(b[1].h||""))).forEach(([id,w])=>{if(!w||!w.d)return;
+  const p=lireWod(w.txt||"");
+  const a=w.sid?L.find(x=>x.id===w.sid):L.find(x=>x.k==="box"&&!x.man&&!x.wodMan&&!lies.has(x.id)&&x.d===w.d&&(!w.h||!x.h||Math.abs(mn(w.h)-mn(x.h))<=120));
+  if(a){Object.assign(a,{wodMan:id,manTxt:true},a.wod?{}:{wod:p.wod},a.kb||!p.km?{}:{kb:p.km,kbMan:true});return}
+  if(w.sid)return; // séance Strava supprimée : le texte reste rangé, sans séance
+  L.push({id,n:w.n||"WOD CrossFit",t:"Crossfit",d:w.d,h:w.h||"",km:0,min:+w.min||45,re:reEstime(w),k:"box",man:true,rpe:+w.rpe||7,wodMan:id,...(p.km?{kb:p.km,kbMan:true}:{}),...(p.wod?{wod:p.wod}:{})})});
+ return L.sort((a,b)=>(b.d+b.h).localeCompare(a.d+a.h))}
 /* Course faite pendant une box / un WOD (demande de Jules, 27/10) : comptée dans les km de la semaine.
    Valeur lue dans la description Strava par le contrôle du soir (kb), sauf correction sur le téléphone
    (« prepa-boxkm ») ou recopiée par Claude dans data.json (« boxkm »). */
@@ -684,6 +791,8 @@ function conseil(date,A){A=A||acts();
   seances:items.map(it=>({seance:it.t,type:it.k,conseil:conseilSeance(it,niv,wv)||"telle que prévue"}))}}
 function retourSeance(a,A){if(REMPL[a.id])return REMPL[a.id].note+(a.re!=null?` · effort ${a.re}`:"");if(a.re==null)return "";
  if(a.k==="run"&&a.min>=15){const lim=Math.round(a.min*0.5);return a.re>lim?`EF trop intense : effort ${a.re} pour ${Math.round(a.min)}' (repère EF : ${lim} max)`:`effort ${a.re}, intensité EF respectée`}
+ if(a.k==="box"&&a.man){const p=A.filter(x=>x.k==="box"&&!x.man&&x.d<a.d&&x.re!=null).slice(0,8).map(x=>x.re).sort((u,v)=>u-v);
+  return `effort estimé ~${a.re} (RPE ${a.rpe}, ${Math.round(a.min)}')`+(p.length>=3?`, box habituelle ~${p[p.length>>1]}`:"")}
  if(a.k==="box"){const p=A.filter(x=>x.k==="box"&&x.d<a.d&&x.re!=null).slice(0,8).map(x=>x.re).sort((u,v)=>u-v);
   if(p.length<3)return `effort ${a.re}`;const med=p[p.length>>1];
   return a.re>med*1.25?`box plus dure que d'habitude : effort ${a.re} (habituel ~${med})`:a.re<med*0.7?`box plus légère que d'habitude : effort ${a.re} (habituel ~${med})`:`effort ${a.re}, dans ton habituel (~${med})`}
@@ -773,7 +882,7 @@ function titreJour(it,niv){return allege(it,niv)&&it.ld?it.t.replace(/\b6 lignes
 function runShort(it,niv){const lg=allege(it,niv);if(it.hyx)return `10' + ${lg||it.dech?3:4} × (800 m allure HYROX + station) + 5'`;if(it.ref)return "10' + 30' à FC 135 ± 3 + 5'";const T=it.min||30;return `5' + ${T-5}' à FC ${lg?"130–135":"130–140"}${it.ld?` + ${lg?4:6} × 15"`:""}`}
 function itemDetail(it){
  if(it.k==="run"){if(it.hyx)return "4 × 800 m à allure HYROX, une station au poids du corps après chaque 800 m.";let s=EF_TXT;if(it.km)s+=` ≈ ${fr(it.km)} km.`;if(it.ld)s+=" "+LD_TXT;return s}
- if(it.k==="box")return "Verrouillé : on ne coupe jamais les deux box.";
+ if(it.k==="box")return it.lock?"Verrouillé : on ne coupe jamais les deux box. Pas enregistrée sur Strava : « Saisir le WOD ».":"WOD en plus des deux box : il compte dans ta charge et tes km. Pas enregistré sur Strava : « Saisir le WOD ».";
  if(it.k==="kine")return "Rendez-vous"+(it.h?" à "+it.h:"")+". Lance ta montre pendant la séance pour qu'elle soit relevée sur Strava.";
  if(it.k==="muscu")return (it.sub?it.sub+". ":"")+(it.cut?"Coupe n°"+it.cut+" si la semaine déraille.":"");
  return "";
@@ -794,19 +903,37 @@ function itemRow(d,it,isT,s,w){
  const plus=it.k==="box"?new Set(boxActs(d,acts()).plus.map(a=>a.id)):null,mine=a=>matchAct(a,d.date,it)&&!(plus&&plus.has(a.id)); // v56 : une box « en plus » n'est pas comptée deux fois
  const chips=(it.away&&!it.cancel?`<span class="chip moved">Pas chez toi</span>`:"")+(it.moved?`<span class="chip moved">Déplacée du ${dm(it.moved)}</span>`:"")+(it.added?`<span class="chip moved">Ajoutée</span>`:"")+(it.k==="kine"?`<span class="chip lock">RDV</span>`:it.lock?`<span class="chip lock">Fixe</span>`:it.cut?`<span class="chip">Coupe ${it.cut}</span>`:"")+(lg?`<span class="chip leger">Allégée</span>`:"");
  let h=`<div class="it ${it.cancel?"cancel":""}"><div class="txt"><strong>${chips}${esc(titreJour(it,niv))}</strong>
-  ${it.un?`<span class="muted small">Une seule séance par jour : on garde « ${esc(it.un)} »</span>`:it.away&&it.awayFrom&&it.awayFrom!==it.t?`<span class="muted small">au lieu de : ${esc(it.awayFrom)}</span>`:""}${it.mvAuto?`<span class="muted small">Une séance par jour : ${JOURSL[diff(w.start,it.mvDe)]} ${dm(it.mvDe)}, c'est « ${esc(it.mvAuto)} ». Le run passe ici, il n'est pas supprimé.</span>`:it.deux?`<span class="muted small">Aucun jour libre cette semaine : le run reste ce jour-là, avec « ${esc(it.deux)} ».</span>`:""}${it.note&&!it.cancel?`<span class="small">${esc(it.note)}</span>`:""}${it.replaced&&MODS[it.par]?`<span class="muted small">par le ${esc(MODS[it.par].it.t)} du ${JOURSL[diff(w.start,MODS[it.par].date)]} ${dm(MODS[it.par].date)}</span>`:""}${it.k==="kine"&&!it.cancel&&it.h?`<span class="muted small">${esc(it.h)}</span>`:""}${(r=>r?`<span class="small">Remplacée par : ${esc(r.t)}</span>`:"")(remplOf(d.date,it,acts()))}${it.k==="run"&&!it.cancel?`<span class="muted small">${it.hyx?`${lg||it.dech?3:4} × 800 m + une station · effort ${lg?6:7}/10`:`${it.ld?`${lg?4:6} lignes droites · `:""}${it.ref?"Protocole de référence · ":""}FC ${lg?"130–135":"130–140"}`}</span>`:""}${s&&s[0]==="fait"?(re=>re?`<span class="muted small">Effort relatif ${re}</span>`:"")(acts().filter(mine).reduce((n,a)=>n+(+a.re||0),0)):""}${it.k==="box"&&s&&s[0]==="fait"?wodTxt(acts().find(mine))+wodRow(acts().find(mine)):""}
-  <span class="row" style="gap:14px">${it.salle&&!isT&&!it.cancel?`<button class="link" data-salle="${it.salle}">Checklist</button>`:""}${it.k==="run"&&!it.cancel?`<button class="link small-link" data-det="${it.key}">${DET===it.key?"Fermer le détail":"Détail"}</button>`:""}${it.k!=="repos"?`<button class="link small-link" data-edit="${it.key}">${EDIT===it.key?"Fermer":"Modifier"}</button>`:""}</span></div>${s?`<span class="st ${s[0]}">${s[1]}</span>`:""}</div>`;
+  ${it.un?`<span class="muted small">Une seule séance par jour : on garde « ${esc(it.un)} »</span>`:it.away&&it.awayFrom&&it.awayFrom!==it.t?`<span class="muted small">au lieu de : ${esc(it.awayFrom)}</span>`:""}${it.mvAuto?`<span class="muted small">Une séance par jour : ${JOURSL[diff(w.start,it.mvDe)]} ${dm(it.mvDe)}, c'est « ${esc(it.mvAuto)} ». Le run passe ici, il n'est pas supprimé.</span>`:it.deux?`<span class="muted small">Aucun jour libre cette semaine : le run reste ce jour-là, avec « ${esc(it.deux)} ».</span>`:""}${it.note&&!it.cancel?`<span class="small">${esc(it.note)}</span>`:""}${it.replaced&&MODS[it.par]?`<span class="muted small">par le ${esc(MODS[it.par].it.t)} du ${JOURSL[diff(w.start,MODS[it.par].date)]} ${dm(MODS[it.par].date)}</span>`:""}${it.k==="kine"&&!it.cancel&&it.h?`<span class="muted small">${esc(it.h)}</span>`:""}${(r=>r?`<span class="small">Remplacée par : ${esc(r.t)}</span>`:"")(remplOf(d.date,it,acts()))}${it.k==="run"&&!it.cancel?`<span class="muted small">${it.hyx?`${lg||it.dech?3:4} × 800 m + une station · effort ${lg?6:7}/10`:`${it.ld?`${lg?4:6} lignes droites · `:""}${it.ref?"Protocole de référence · ":""}FC ${lg?"130–135":"130–140"}`}</span>`:""}${s&&s[0]==="fait"?(re=>re?`<span class="muted small">${acts().filter(mine).some(a=>a.man)?"Effort estimé ~":"Effort relatif "}${re}</span>`:"")(acts().filter(mine).reduce((n,a)=>n+(+a.re||0),0)):""}${it.k==="box"&&s&&s[0]==="fait"?wodTxt(acts().find(mine))+wodRow(acts().find(mine)):""}
+  <span class="row" style="gap:14px">${it.salle&&!isT&&!it.cancel?`<button class="link" data-salle="${it.salle}">Checklist</button>`:""}${it.k==="run"&&!it.cancel?`<button class="link small-link" data-det="${it.key}">${DET===it.key?"Fermer le détail":"Détail"}</button>`:""}${it.k==="box"&&!it.cancel&&d.date<=TODAY?wodBtn(acts().find(mine),it.key,d.date,it.t):""}${it.k!=="repos"?`<button class="link small-link" data-edit="${it.key}">${EDIT===it.key?"Fermer":"Modifier"}</button>`:""}</span></div>${s?`<span class="st ${s[0]}">${s[1]}</span>`:""}</div>`;
  if(DET===it.key)h+=runDetailHTML(it,d.date);
  if(EDIT===it.key)h+=editPanel(d,it,w);
+ if(WODF&&WODF.key===it.key)h+=wodForm();
  return h}
 /* v56 (03/12) : une box faite un jour sans box prévue (ou une 2e box le même jour) s'affiche aussi, en « En plus », avec son
    retour et la course du WOD ; la 1re box du jour (par l'heure) reste celle de la séance prévue. */
 function boxActs(d,A){const n=d.items.filter(x=>x.k==="box"&&!x.cancel&&!x.replaced).length,
  L=A.filter(a=>a.d===d.date&&a.k==="box").sort((a,b)=>(a.h||"").localeCompare(b.h||""));return {prevue:L.slice(0,n),plus:L.slice(n)}}
 function wodTxt(a,tag){tag=tag||"span";return a&&a.wod&&a.wod.t?`<${tag} class="muted small">WOD : ${esc(a.wod.t)}</${tag}>`:""}
-function enPlusRow(a,A){const r=retourSeance(a,A);
- return `<div class="it"><div class="txt"><strong><span class="chip moved">En plus</span>${esc(a.n||"Box")}</strong>${r?`<span class="muted small">${esc(r)}</span>`:""}${wodTxt(a)}${wodRow(a)}</div><span class="st fait">✓ Fait</span></div>`}
-function wodRow(a){if(!a)return "";const v=kmWod(a),src=BOXKM[a.id]!=null?"corrigé":BOXKM_SRV[a.id]!=null||a.kb?"lu sur Strava":a.wod?"aucune d'après Strava":"à renseigner";
+function enPlusRow(a,A){const r=retourSeance(a,A),k="plus|"+a.id,b=wodBtn(a,k,a.d,a.n);
+ return `<div class="it"><div class="txt"><strong><span class="chip moved">En plus</span>${esc((a.n||"Box").split("\n")[0])}</strong>${r?`<span class="muted small">${esc(r)}</span>`:""}${wodTxt(a)}${wodRow(a)}${b?`<span class="row" style="gap:14px">${b}</span>`:""}</div><span class="st fait">✓ Fait</span></div>`+(WODF&&WODF.key===k?wodForm():"")}
+/* v59 : saisir le WOD d'une box (pas enregistrée sur Strava, ou enregistrée sans description) */
+function wodBtn(a,key,date,nom){if(a&&!a.man&&a.wod&&!a.manTxt)return ""; // séance Strava déjà décrite
+ const lab=!a?"Saisir le WOD":a.man?"Modifier le WOD":a.manTxt?"Modifier le détail du WOD":"Ajouter le détail du WOD";
+ return `<button class="link small-link" data-wodf="${esc(key)}" data-date="${date}" data-nom="${esc((nom||"").split("\n")[0])}"${a?` data-act="${esc(a.id)}"`:""}>${WODF&&WODF.key===key?"Fermer":lab}</button>`}
+function wodForm(){const f=WODF,w=f.id?WODS[f.id]:null;
+ return `<div class="edit wodform">${f.sid?`<span class="small muted">Séance enregistrée sur Strava sans le détail : colle le WOD ici. La durée et l'effort restent ceux de Strava.</span>`:`
+  <label class="small">Nom<input id="wf-n" type="text" value="${esc(w?w.n:f.nom)}"></label>
+  <div class="row" style="gap:16px;flex-wrap:wrap;align-items:flex-end"><label class="small">Heure<input id="wf-h" type="time" value="${esc(w&&w.h||"")}"></label>
+  <span class="small">Durée de la séance<span class="step sm"><button type="button" data-wfmin="-5" aria-label="Moins 5 minutes">−</button><span id="wf-min">${f.min}'</span><button type="button" data-wfmin="5" aria-label="Plus 5 minutes">+</button></span></span></div>
+  <span class="small">Effort ressenti (RPE) : 6 dur, 8 très dur, 10 à fond</span>
+  <div class="chips">${[4,5,6,7,8,9,10].map(r=>`<button type="button" class="chipbtn" data-wfrpe="${r}" aria-pressed="${f.rpe===r}">${r}</button>`).join("")}</div>`}
+  <label class="small">Le WOD<textarea id="wf-t" rows="8" placeholder="Colle ou écris le WOD, une ligne par mouvement. Ex. :&#10;3 rounds&#10;800 m Run&#10;30 Goblet Squats @24 kg&#10;30 Burpees">${esc(w?w.txt||"":"")}</textarea></label>
+  <p class="small muted" id="wf-lu" aria-live="polite"></p>
+  <div class="chips"><button type="button" class="btn" data-wfsave="1">Enregistrer</button><button type="button" class="chipbtn" data-wfclose="1">Annuler</button>${w?`<button type="button" class="chipbtn danger" data-wfdel="1">Supprimer</button>`:""}</div></div>`}
+function wodApercu(){const f=WODF,el=$("#wf-lu"),t=$("#wf-t");if(!f||!el||!t)return;const p=lireWod(t.value),v=t.value.trim();
+ el.textContent=[p.wod?"Lu : "+p.wod.t+(p.wod.j===2?" · jambes très chargées : séance de jambes allégée le lendemain":""):v?"Aucun mouvement reconnu : le texte est gardé tel quel.":"",
+  f.sid?"":`effort estimé ~${reEstime(f)}`].filter(Boolean).join(" · ")}
+function wodRow(a){if(!a)return "";const v=kmWod(a),src=BOXKM[a.id]!=null?"corrigé":BOXKM_SRV[a.id]!=null||a.kb?(a.kbMan?"lue dans ton texte":"lu sur Strava"):a.wod?(a.man||a.manTxt?"aucune dans ton texte":"aucune d'après Strava"):"à renseigner";
  return `<span class="wodkm"><span class="muted small">Course dans le WOD${src?` (${src})`:""}</span><span class="step sm"><button type="button" data-bkm="${esc(a.id)}" data-dv="-0.2" aria-label="Moins 200 m">−</button><span>${fr(v)} km</span><button type="button" data-bkm="${esc(a.id)}" data-dv="0.2" aria-label="Plus 200 m">+</button></span></span>`}
 /* Modifier une séance : cette semaine (n'importe quel jour, même passé) ou chaque semaine (semaine type) */
 function editPanel(d,it,w){
@@ -868,9 +995,9 @@ function renderSemaine(){
    const nv=remplOf(TODAY,it,A)?null:cj.niv;
    return `<div class="card k-${it.k}"><div class="row between"><h3>${it.moved?`<span class="chip moved">Déplacée du ${dm(it.moved)}</span>`:it.added?`<span class="chip moved">Ajoutée</span>`:""}${allege(it,nv)?`<span class="chip leger">Allégée</span>`:""}${esc(titreJour(it,nv))}</h3>${s?`<span class="st ${s[0]}">${s[1]}</span>`:""}</div>
    ${it.un?`<p class="muted small">Pas chez toi, une seule séance par jour : on garde « ${esc(it.un)} ».</p>`:it.away&&it.awayFrom&&it.awayFrom!==it.t?`<p class="muted small">Pas chez toi : au lieu de ${esc(it.awayFrom)}.</p>`:""}${it.note?`<p><strong>${esc(it.note)}</strong></p>`:""}${it.cancel?"":it.k==="run"?(remplOf(TODAY,it,A)?`<p><strong>Remplacée par : ${esc(remplOf(TODAY,it,A).t)}</strong></p>`:runDetailHTML(it,TODAY)):itemDetail(it)?`<p class="muted small">${esc(itemDetail(it))}</p>`:""}
-   ${ret?`<p class="retour"><strong>Retour :</strong> ${esc(ret)}</p>`:""}${it.k==="box"?A.filter(a=>matchAct(a,TODAY,it)&&!bxPlus.has(a.id)).map(a=>wodTxt(a,"p")).join(""):""}
+   ${ret?`<p class="retour"><strong>Retour :</strong> ${esc(ret)}</p>`:""}${it.k==="box"?A.filter(a=>matchAct(a,TODAY,it)&&!bxPlus.has(a.id)).map(a=>wodTxt(a,"p")).join(""):""}${it.k==="box"&&!it.cancel?(b=>b?`<div>${b}</div>`:"")(wodBtn(A.find(a=>matchAct(a,TODAY,it)&&!bxPlus.has(a.id)),"today|"+it.key,TODAY,it.t)):""}${WODF&&WODF.key==="today|"+it.key?wodForm():""}
    ${it.salle&&!it.cancel?`<div><button class="btn" data-salle="${it.salle}">Ouvrir la checklist</button></div>`:""}</div>`}).join("")}${bx.plus.map(a=>{const r=[retourSeance(a,A),kmWod(a)?fr(kmWod(a))+" km courus":""].filter(Boolean).join(" · ");
-   return `<div class="card k-box"><div class="row between"><h3><span class="chip moved">En plus</span>${esc(a.n||"Box")}</h3><span class="st fait">✓ Fait</span></div>${r?`<p class="retour"><strong>Retour :</strong> ${esc(r)}</p>`:""}${wodTxt(a,"p")}<div>${wodRow(a)}</div></div>`}).join("")}</div></div>`;
+   return `<div class="card k-box"><div class="row between"><h3><span class="chip moved">En plus</span>${esc(a.n||"Box")}</h3><span class="st fait">✓ Fait</span></div>${r?`<p class="retour"><strong>Retour :</strong> ${esc(r)}</p>`:""}${wodTxt(a,"p")}<div>${wodRow(a)}</div>${(b=>b?`<div>${b}</div>`:"")(wodBtn(a,"today|plus|"+a.id,TODAY,a.n))}${WODF&&WODF.key==="today|plus|"+a.id?wodForm():""}</div>`}).join("")}</div></div>`;
   h+=chargeBlock(A)}
  // Tuiles (objectifs = séances prévues cette semaine, changements compris)
  const plan=D.flatMap(d=>d.items).filter(x=>!x.cancel),nb=k=>plan.filter(x=>x.k===k).length;
@@ -902,8 +1029,8 @@ function renderSemaine(){
   <textarea id="rnote" placeholder="Sommeil, douleurs, fatigue…">${esc(NOTE_DRAFT||(todayR&&FORME==null?todayR.note||"":""))}</textarea>
   <div class="row"><button class="btn" id="rsave" ${DB?"":"disabled"}>Enregistrer</button><span class="muted small" id="rmsg">${esc(RESS_MSG||(DB?"":"Enregistrement indisponible dans cette vue"))}</span></div></div>`;
  h+=pushBlock();
- h+=`<div class="block"><h3>Envoyer à mon coach</h3><p class="muted small">Tes séances salle, ressentis, repas importés, séances déplacées, annulées ou ajoutées des 7 derniers jours et ta semaine type, prêts à coller dans la conversation Claude.</p><div class="row"><button class="btn" id="sendc">Partager mes saisies</button><span class="muted small" id="sendmsg"></span></div></div>`;
- h+=`<p class="small muted" style="text-align:center">Version 58 · 09/12</p>`;
+ h+=`<div class="block"><h3>Envoyer à mon coach</h3><p class="muted small">Tes séances salle, WOD saisis, ressentis, repas importés, séances déplacées, annulées ou ajoutées des 7 derniers jours et ta semaine type, prêts à coller dans la conversation Claude.</p><div class="row"><button class="btn" id="sendc">Partager mes saisies</button><span class="muted small" id="sendmsg"></span></div></div>`;
+ h+=`<p class="small muted" style="text-align:center">Version 59 · 18/12</p>`;
  const el=$("#v-semaine");el.innerHTML=h;
  el.querySelectorAll("[data-wk]").forEach(b=>b.onclick=()=>{WI=Math.max(0,Math.min(WEEKS.length-1,WI+ +b.dataset.wk));renderSemaine()});
  el.querySelectorAll("[data-salle]").forEach(b=>b.onclick=()=>{openSalle(b.dataset.salle)});
@@ -942,8 +1069,22 @@ function renderSemaine(){
  const ar=$("#addrec");if(ar)ar.onchange=e=>{ADD_REC=e.target.checked};
  el.querySelectorAll("[data-addtype]").forEach(b=>b.onclick=()=>{const ty=TYPES[b.dataset.addtype],date=b.dataset.date,uid=Date.now().toString(36);
   if(ADD_REC)editProg(w.start,sl=>[...sl,{id:"x"+uid,d:diff(w.start,date),...ty.it}]);
-  else{MODS[w.start+"|+"+uid]={s:"ajout",date,it:{...ty.it},le:TODAY};saveMods()}
-  ADD=null;ADD_REC=false;renderSemaine()});
+  else{MODS[w.start+"|+"+uid]={s:"ajout",date,it:{...ty.it},le:TODAY};saveMods();
+   if(b.dataset.addtype==="wod"&&date<=TODAY)WODF={key:w.start+"|+"+uid,date,nom:"WOD CrossFit",id:null,sid:null,min:45,rpe:7}} // déjà fait : on saisit le WOD tout de suite
+  ADD=null;ADD_REC=false;renderSemaine();const wt0=$("#wf-t");if(wt0)wt0.scrollIntoView({block:"center"})});
+ el.querySelectorAll("[data-wodf]").forEach(b=>b.onclick=()=>{const k=b.dataset.wodf;if(WODF&&WODF.key===k){WODF=null;renderSemaine();return}
+  const a=b.dataset.act?acts().find(x=>x.id===b.dataset.act):null,id=a&&a.wodMan||null,x=id?WODS[id]:null;
+  WODF={key:k,date:b.dataset.date,nom:b.dataset.nom||"WOD CrossFit",id,sid:a&&!a.man?a.id:null,min:x&&+x.min||45,rpe:x&&+x.rpe||7};
+  EDIT=null;ADD=null;DET=null;renderSemaine();const t=$("#wf-t");if(t)t.scrollIntoView({block:"center"})});
+ const wt=$("#wf-t");if(wt){wt.oninput=wodApercu;wodApercu()}
+ el.querySelectorAll("[data-wfmin]").forEach(b=>b.onclick=()=>{WODF.min=Math.max(5,Math.min(240,WODF.min+ +b.dataset.wfmin));$("#wf-min").textContent=WODF.min+"'";wodApercu()});
+ el.querySelectorAll("[data-wfrpe]").forEach(b=>b.onclick=()=>{WODF.rpe=+b.dataset.wfrpe;el.querySelectorAll("[data-wfrpe]").forEach(y=>y.setAttribute("aria-pressed",String(+y.dataset.wfrpe===WODF.rpe)));wodApercu()});
+ const wsv=$("[data-wfsave]");if(wsv)wsv.onclick=()=>{const f=WODF,txt=($("#wf-t").value||"").trim();
+  if(f.sid){const id=f.id||wodId();if(txt)WODS[id]={...(WODS[id]||{}),sid:f.sid,d:f.date,txt};else delete WODS[id]}
+  else{const id=f.id||wodId();WODS[id]={d:f.date,h:$("#wf-h").value||"",n:($("#wf-n").value||"").trim()||f.nom||"WOD CrossFit",min:f.min,rpe:f.rpe,txt}}
+  sv("prepa-wods",WODS);WODF=null;renderSemaine();renderCourse()};
+ const wcl=$("[data-wfclose]");if(wcl)wcl.onclick=()=>{WODF=null;renderSemaine()};
+ const wdl=$("[data-wfdel]");if(wdl)wdl.onclick=()=>{if(WODF.id)delete WODS[WODF.id];sv("prepa-wods",WODS);WODF=null;renderSemaine();renderCourse()};
  el.querySelectorAll("[data-bkm]").forEach(b=>b.onclick=()=>{const id=b.dataset.bkm,a=acts().find(x=>x.id===id);
   const v=Math.max(0,Math.round(((a?kmWod(a):0)+ +b.dataset.dv)*10)/10);if(a&&v===(+a.kb||0)&&BOXKM_SRV[id]==null)delete BOXKM[id];else BOXKM[id]=v;
   sv("prepa-boxkm",BOXKM);renderSemaine();renderCourse()});
@@ -1005,6 +1146,10 @@ function coachText(){const from=addD(TODAY,-6);
  if(ab.length)t+="\n\nPas chez moi :\n"+ab.map(r=>`- du ${dm(r.from)} au ${dm(r.to)}`).join("\n");
  const bk=acts().filter(a=>BOXKM[a.id]!=null&&a.d>=from).map(a=>`- ${dm(a.d)} ${a.n.split("\n")[0]} : ${fr(BOXKM[a.id])} km`);
  if(bk.length)t+="\n\nCourse dans les WOD (corrigée) :\n"+bk.join("\n");
+ const wm=Object.entries(WODS).filter(([,w])=>w&&w.d>=from).sort((a,b)=>a[1].d.localeCompare(b[1].d)).map(([id,w])=>{const a=acts().find(x=>x.wodMan===id),p=lireWod(w.txt||"");
+  const tete=a&&!a.man?`${a.n.split("\n")[0]} (Strava, effort ${a.re??"?"})`:`${w.n||"WOD CrossFit"} (saisi dans l'app : ${w.min}', RPE ${w.rpe}, effort estimé ~${reEstime(w)})`;
+  return `- ${dm(w.d)} ${tete}${p.wod?" — lu : "+p.wod.t:""}`+(w.txt?"\n"+w.txt.split("\n").map(l=>"   "+l).join("\n"):"")});
+ if(wm.length)t+="\n\nWOD saisis dans l'app :\n"+wm.join("\n");
  const rp=Object.keys(REPAS).filter(d=>d>=from).sort();
  if(rp.length)t+="\n\nRepas (MyFitnessPal) :\n"+rp.map(d=>{const r=REPAS[d],c=cibles(d);return `- ${dm(d)} : ${r.kcal} kcal · P ${r.p} · G ${r.g} · L ${r.l} (cible ${c.kcal} kcal, ${JT[c.t].toLowerCase()})`}).join("\n");
  t+="\n\nRessenti :\n"+(re.length?re.map(r=>`- ${dm(r.date)} forme ${r.forme}/5${r.symptomes?" · symptômes":""}${r.note?" · "+r.note:""}`).join("\n"):"- aucun");
