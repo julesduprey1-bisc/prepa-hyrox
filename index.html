@@ -274,6 +274,12 @@ button.set[aria-pressed="true"] .lbl{text-decoration:line-through}
 .wodform .step{margin-top:4px}
 .addlink{align-self:flex-start}
 .wodkm{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0}
+.wodlu{margin:2px 0}.wodlu summary{min-height:30px;gap:4px;list-style:none}.wodlu summary::-webkit-details-marker{display:none}
+.wodlu summary::before{content:"▸";flex:none}.wodlu[open] summary::before{content:"▾"}
+.wodlu .wod1{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wodlu .wodtout{display:none}.wodlu[open] .wod1{display:none}.wodlu[open] .wodtout{display:inline}
+.wodlu ul{margin:2px 0 6px;padding-left:18px;display:flex;flex-direction:column;gap:4px;color:var(--ink)}
+.wodlu strong,.wodlu1 strong{font-weight:600}
 .step.sm button{width:34px;min-height:36px;font-size:19px}
 .step.sm span{min-width:62px;font-size:15px}
 .chart .bar.wod{fill:var(--wod)}
@@ -581,14 +587,15 @@ let LIVE={state:"off",items:[],at:null,code:null};
 function toItem(a){const s=a.summary||{};const st=a.start_local||"";
  return {id:String(a.id),n:a.name||"",t:a.sport_type||"",d:st.slice(0,10),h:st.slice(11,16),km:Math.round((s.distance||0)/10)/100,min:Math.round((s.moving_time||0)/6)/10,re:s.relative_effort??null}}
 function isBoxT(t){return /^(HighIntensityIntervalTraining|Crossfit|HybridRacing)$|hiit|hyrox|crossfit/i.test(t||"")}
-/* ===== Contenu d'un WOD (v59, 18/12 — Jules : « que je puisse te rentrer le WOD en détail […] au CrossFit je ne peux pas
-   toujours enregistrer avec Strava ») : même lecture que outils/maj_strava.py (lire_wod), pour les WOD saisis dans l'app.
-   Mouvements connus et nombres seulement ; tours (« 3 tours », « 2 sets », « A — 5 rounds », « T1 & T2 : », « (9-15-21) »,
-   « 6 tours » écrit après), arrêt aux résultats, section « Volume total » / « Bilan » prioritaire. */
+/* ===== Contenu d'un WOD (v60, 18/12 — Jules : « dans l'analyse des WOD tu comptes mal les reps, lis juste les infos
+   du WOD ») : on ne recompte plus rien. Le WOD s'affiche tel qu'il est écrit, regroupé par bloc (en-tête : mouvements).
+   Deux lectures restent, sans multiplier les reps : la course (distance × tours écrits ; la section « Volume total » /
+   « Bilan » fait foi ; un AMRAP sans score n'est pas compté, kq = distance par tour) et la charge des jambes (j).
+   Même lecture que outils/maj_strava.py (lire_wod), ici pour les WOD saisis dans l'app (texte gardé tel quel). */
 const WOD_MOUV=[ // [clé, libellé, motif, jambes : true / false, null = machine]
  ["bbj","burpee broad jumps","burpees?\\s+broad\\s+jumps?",true],
  ["bbox","burpee box jumps","burpees?\\s+(?:db\\s+)?box\\s+(?:jumps?|step\\s*overs?)",true],
- ["burpees","burpees","burpees?(?:\\s+(?:to\\s+)?plate|\\s+over\\s+(?:the\\s+)?row(?:er)?)?",false],
+ ["burpees","burpees","burpees?(?:\\s+(?:to\\s+)?plate|\\s+over\\s+(?:the\\s+)?(?:row(?:er)?|bar))?",false],
  ["sledpush","sled push","sled\\s+push",true],["sledpull","sled pull","sled\\s+pull",false],
  ["farmers","farmers carry","farmers?(?:\\s+(?:carry|hold))?|port[ée]s?\\s+(?:du\\s+)?fermier",false],
  ["wallballs","wall balls","wall\\s*balls?",true],["fentes","fentes","lunge\\w*|fentes?",true],
@@ -612,59 +619,113 @@ const WOD_MOUV=[ // [clé, libellé, motif, jambes : true / false, null = machin
  ["wallwalk","wall walks","wall\\s*walks?",false],
  ["echo","Echo Bike","echo\\s*bike|assault\\s*bike|air\\s*bike",null],
  ["ski","SkiErg","ski\\s*erg|\\bski\\b",null],["bike","vélo","bike\\s*erg|\\bbike\\b",null],
- ["row","rameur","row\\s*erg|\\brow\\b|rameur",null],["machines","machines","\\bmachines?\\b|\\bergs?\\b",null]]
- .map(([k,l,m,j])=>({k,l,rx:new RegExp(m,"gi"),j}));
-const WOD_RX={course:/\brun\b|running|\bcourse\b|🏃/i,navette:/shuttle|navette/i,tours:/(\d+)\s*(?:rounds?|tours?|sets?|séries)\b/i,
+ ["row","rameur","row\\s*erg|\\brow(?:ing)?\\b|rameur",null],["machines","machines","\\bmachines?\\b|\\bergs?\\b|\\bcal(?:ories?|s)?\\b",null]]
+ .map(([k,l,m,j])=>({k,l,rx:new RegExp(m,"gi"),rt:new RegExp(m,"i"),j})); // rt : test simple (rx global garde un lastIndex)
+const WOD_FORCE=["squats","deadlift","clean"]; // force lourde des jambes : RM ou ≥ 80 kg
+const WOD_RX={course:/\brun\b|running|\bcourse\b|🏃/i,navette:/shuttle|navette/i,
  dist:/(\d{1,2}[ \u202f\u00a0.]\d{3}(?!\d)|\d+(?:[.,]\d+)?)\s*(km|m)\b/gi,fois:/(\d+)\s*[x×]\s*$/i,
- totaux:/^\W*(?:volume\s+total|bilan|total)\b/i,resultat:/^\W*(?:score|r[ée]sultat|ton\s+r[ée]sultat|time\s*:|tc\s*:|r[ée]alis[ée]|dernier\s+tour)/i,
- schema:/\((\d+(?:\s*-\s*\d+)+)\)/,tlab:/^\W*(T\d+(?:\s*(?:&|et|-|\/|,)\s*T\d+)*)\s*:/i,sep:/[\/+|;•*→:]|\s[-–—]\s/,
+ emoji:/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\u2B00-\u2BFF\uFE0F\u200D\u2300-\u23FF\u2500-\u25FF]/gu,puce:/^(?:[*•·▪◦‣⁃>]|[-–—](?=\s))+\s*/,
+ totaux:/^(?:volume\s+total|bilan|total)\b/i,
+ score:/^(?:score|r[ée]sultat|ton\s+r[ée]sultat|r[ée]alis[ée]|time\s*:|temps\b|dur[ée]e|objectif|p[ée]nalit|\d+\s*rm\s+du\s+jour|dernier\s+tour|record|pr\b)/i,
+ auTotal:/\b(?:au\s+total|en\s+tout)\b/i,
+ repos:/^(?:\d+(?:[.,]\d+)?\s*(?:['’′´]|min\b|mn\b|s\b|sec\b)\s*(?:de\s+)?)?(?:rest|repos|pause|r[ée]cup)\b/i,
+ format:/\b(?:amrap|e\d+mom|emom|for\s+time|every|chipper|tabata|blocs?|blocks?|part(?:ie)?|strength|cash[\s-]*(?:in|out)|then|puis|team|duo|tc|time\s*cap|rounds?|tours?|sets?|s[ée]ries?|on\s*\/\s*\d|off)\b/i,
+ lettre:/^[A-H](?:\s*[—–:.\-]|\s*$)/,minute:/^min(?:ute)?\s*\d+\s*:/i,
+ label:/^(?:bloc|block|part(?:ie)?|round|tour|set|s[ée]rie)\s*\d+\b/i,labelIci:/\b(?:round|tour|set|bloc|block|part(?:ie)?)\s*\d+\b/i,
+ toursN:/(\d+)\s*(?:rounds?|tours?|sets?|s[ée]ries?|blocs?|blocks?)\b/i,foisN:/[x×]\s*(\d+)\b/i,
+ labelN:/\b(?:rounds?|tours?|sets?|blocs?|blocks?|part(?:ie)?)\s*\d+\b/i,
+ toursSeul:/^(?:[A-H]\s*[—–:.\-]\s*|then\s+|puis\s+|ensuite\s+)?(\d+)\s*(?:rounds?|tours?|sets?|s[ée]ries?)\b/i,
+ tlab:/^(T\d+(?:\s*(?:&|et|-|\/|,)\s*T\d+)*)\s*:/i,
+ autreFormat:/\b(?:amrap|e\d+mom|emom|for\s+time|every|chipper|tabata|blocs?|blocks?|part(?:ie)?|tc|time\s*cap)\b/i,
+ schema:/\(?\b(\d+(?:\s*-\s*\d+){2,})\b\)?/,sep:/[\/+|;•*→:,]|\s[-–—]\s/,
  nombre:/(\d{1,2}[ \u202f\u00a0]\d{3}(?!\d)|\d+(?:[.,]\d+)?)\s*(km|m|cal|calories|reps?)?\s*(?:\p{L}[\p{L}\d_'’.-]*\s*){0,3}$/iu};
-const WOD_SANS_VOL=["sledpush","sledpull","navettes"],WOD_EN_M=["fentes","farmers","bbj"],WOD_ERG=["ski","row","bike","echo"];
 function wodNb(t){return parseFloat(t.replace(/[ \u202f\u00a0]/g,"").replace(",","."))}
-function wodLigne(ligne,mult,defaut){let masque=ligne;const tr=[];
- WOD_MOUV.forEach(m=>{for(const x of masque.matchAll(m.rx))tr.push([x.index,x.index+x[0].length,m.k]);masque=masque.replace(m.rx,s=>" ".repeat(s.length))});
- tr.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const mouv=[];let fin=0;
- tr.forEach(([s,e,k])=>{const av=ligne.slice(fin,s).split(WOD_RX.sep).pop(),sch=av.match(/(\d+(?:\s*-\s*\d+)+)\s*(?:reps?)?\s*(?:\p{L}[\p{L}\d_'’.-]*\s*){0,3}$/iu),n=sch?null:av.match(WOD_RX.nombre);
-  if(sch)defaut=sch[1].match(/\d+/g).reduce((a,b)=>a+ +b,0); // « 21-15-9 thrusters / pull-ups » : 45 de chaque
-  if(WOD_SANS_VOL.includes(k))mouv.push([k,null,""]);
-  else if(n){let u=(n[2]||"").toLowerCase();if((u==="m"||u==="km")&&!WOD_EN_M.includes(k)&&!WOD_ERG.includes(k))u="";
-   mouv.push([k,wodNb(n[1])*(u==="km"?1000:1)*mult,u==="m"||u==="km"?"m":u.startsWith("cal")?"cal":""])}
-  else{const a=ligne.slice(e).match(/^\s*(\d+)\s*[x×]\s*(\d+)/); // « Back squat 5x5 » = 25 reps
-   mouv.push([k,a?a[1]*a[2]*mult:(defaut?defaut*mult:null),""])}fin=e});
- let km=0;if(!WOD_RX.navette.test(ligne))ligne.split(/[+|;•]|\s\/\s/).forEach(seg=>{if(!WOD_RX.course.test(seg))return;
+function wodMv(x){return WOD_MOUV.some(m=>m.rt.test(x))}
+/* Lignes du WOD : puces et émojis retirés ; « a • b • c » sur une ligne = une ligne chacun */
+function wodLignes(texte){const out=[];
+ String(texte||"").replace(/\r/g,"").split("\n").forEach(x=>x.split(/\s+[•*]\s+/).forEach(y=>{
+  y=y.replace(WOD_RX.emoji,"").trim().replace(WOD_RX.puce,"").replace(/[ \t\u00a0\u202f]+/g," ").trim();
+  if(/[\p{L}\p{N}]/u.test(y))out.push(y)}));
+ return out}
+function wodClasse(x){const R=WOD_RX;
+ if(R.totaux.test(x))return "tot";if(R.score.test(x)||R.auTotal.test(x))return "score";if(R.minute.test(x))return "mv";
+ if(R.repos.test(x))return "repos";if(R.label.test(x)||(/:\s*$/.test(x)&&!/\d/.test(x)))return "tete";
+ if(wodMv(x)||(R.course.test(x)&&new RegExp(R.dist.source,"i").test(x)))return "mv";
+ if(R.format.test(x)||R.lettre.test(x)||R.labelIci.test(x))return "tete";
+ return /^\d/.test(x)?"mv":"autre"}
+function wodCourseLigne(x){if(WOD_RX.navette.test(x))return 0;let km=0;
+ x.split(/[+|;•]|\s\/\s/).forEach(seg=>{if(!WOD_RX.course.test(seg))return;
   for(const d of seg.matchAll(WOD_RX.dist)){const v=/^\d{1,2}[ \u202f\u00a0.]\d{3}$/.test(d[1])?wodNb(d[1].replace(/\./g,"")):wodNb(d[1]),f=seg.slice(0,d.index).match(WOD_RX.fois);
-   km+=(d[2].toLowerCase()==="km"?v:v/1000)*(f?+f[1]:mult)}});
- return [mouv,km]}
-function wodAnalyse(texte){const L=texte.split(/\r?\n/).map(x=>x.trim()),it=L.findIndex(x=>WOD_RX.totaux.test(x));
- const prog=it>=0?L.slice(0,it):L,tot=it>=0?L.slice(it):[];let ordre=[],ent=[],km=0,tours=1,defaut=null,vu=false,avant=false,toursVu=false;
- for(const x of prog){if(!x)continue;if(vu&&WOD_RX.resultat.test(x))break;
-  const sl=x.match(/^\W*(\d+(?:\s*-\s*\d+)+)\s*(?:reps?)?\W*$/i); // « 21-15-9 » seul sur sa ligne : reps de chaque mouvement
-  if(sl&&!vu){defaut=sl[1].match(/\d+/g).reduce((a,b)=>a+ +b,0);continue}
-  const t=x.match(WOD_RX.tours);
-  if(t&&!wodLigne(x,1,null)[0].length&&!WOD_RX.course.test(x)){const n=+t[1];
-   if(vu&&!avant){ent=ent.map(([k,q,u])=>[k,q==null?null:q*n,u]);km*=n}
-   avant=avant||!vu;tours=n;defaut=null;toursVu=true;continue}
-  const s=x.match(WOD_RX.schema);if(s)defaut=s[1].match(/\d+/g).reduce((a,b)=>a+ +b,0);
-  const lab=x.match(WOD_RX.tlab);if(lab)toursVu=true;const mult=lab?lab[1].match(/T\d+/gi).length:tours,[mv,kl]=wodLigne(x,mult,s?null:defaut);
-  vu=vu||mv.length>0||kl>0;ent.push(...mv);km+=kl}
- const np={},nt={},un={};let kmt=0;
- ent.forEach(([k,q,u])=>{if(!ordre.includes(k))ordre.push(k);if(u&&!un[k])un[k]=u;if(q!=null)np[k]=(np[k]||0)+q});
- tot.forEach(x=>{x=x.replace(WOD_RX.totaux,"");if(!/^[\W_]*\d/.test(x))return;const [mv,kl]=wodLigne(x,1,null);
-  mv.forEach(([k,q,u])=>{if(!ordre.includes(k))ordre.push(k);if(u)un[k]=u;if(q!=null)nt[k]=(nt[k]||0)+q});kmt+=kl});
- const n={};ordre.forEach(k=>{n[k]=k in nt?nt[k]:(k in np?np[k]:null)});
- return {ordre,n,u:un,km:Math.round((kmt||km)*10)/10,amrap:/\bamrap\b/i.test(texte)&&!toursVu&&!tot.length}}
-function lireWod(texte){const r=wodAnalyse(texte||""),km=r.km>0&&r.km<=15?r.km:null,
-  kmT=km?[`course ${String(km).replace(".",",")} km`]:[];
- if(!r.ordre.length)return {km,wod:km?{t:kmT[0],j:0}:null};
- const M=Object.fromEntries(WOD_MOUV.map(m=>[m.k,m])),txt=k=>{const q=r.n[k],u=r.u[k]||"";if(q==null||M[k].j===null)return M[k].l;
-  const v=Math.round(q);return u==="m"?`${v} m de ${M[k].l}`:`${v} ${M[k].l}`};
- const mor=[...kmT,...r.ordre.filter(k=>M[k].j!==null).map(txt)],e=r.ordre.filter(k=>M[k].j===null);
- if(e.length)mor.push("ergs : "+e.map(k=>M[k].l).join(", "));
- const pr=r.ordre.filter(k=>M[k].j===true),fi=pr.includes("fentes")&&r.n.fentes==null,fn=r.n.fentes||0,
-  au=pr.filter(k=>k!=="fentes"&&k!=="sledpush").reduce((s,k)=>s+(r.n[k]||0),0),
-  j=!pr.length?0:(fi||fn>=60||au>=150||(fn>=30&&au>=60))?2:1,w={t:(r.amrap?"AMRAP, par tour : ":"")+mor.join(" · "),j};
- if(pr.length)w.jt=pr.map(txt).join(", ");
- return {km,wod:w}}
+   km+=(d[2].toLowerCase()==="km"?v:v/1000)*(f?+f[1]:1)}});
+ return km}
+function wodTours(x){if(/amrap/i.test(x))return null;const m=x.match(WOD_RX.toursN)||x.match(WOD_RX.foisN);return m?+m[1]:null}
+function wodCourse(L,C){let it=C.indexOf("tot");if(it<0)it=L.length;
+ const kt=L.slice(it).reduce((s,x)=>s+wodCourseLigne(x),0);if(kt>0)return [Math.round(kt*10)/10,0];
+ const blocs=[];let fixe=0;const st={base:1,sous:1,amrap:false,vu:false,km:0,mv:false};
+ const fermer=()=>{if(st.km>0)blocs.push([st.km,st.amrap&&!st.vu?null:st.base*st.sous]);st.km=0;st.mv=false};
+ for(let i=0;i<it;i++){const x=L[i],c=C[i];let suiv=null;for(let j=i+1;j<it;j++)if(C[j]!=="autre"){suiv=C[j];break}
+  if(c==="tete"){const t=x.match(WOD_RX.toursSeul);
+   if(t&&!WOD_RX.autreFormat.test(x)){const n=+t[1]; // « 3 rounds : », « Then 5 rounds », « A — 5 rounds », « 6 tours – 30 min »
+    if(st.mv&&suiv!=="mv"){if(st.sous===1)st.sous=n;st.vu=true;continue} // écrit après les mouvements : vaut pour le bloc
+    if(st.mv)fermer();st.sous=n;st.vu=true;continue}
+   if(WOD_RX.lettre.test(x)&&!WOD_RX.autreFormat.test(x)){if(st.mv)fermer();continue} // « A : », « B » : sous-bloc, mêmes tours
+   if(st.mv){fermer();Object.assign(st,{base:1,sous:1,amrap:false,vu:false})}
+   if(/amrap/i.test(x)){st.amrap=true;st.vu=false}
+   if(WOD_RX.labelN.test(x))st.base=1;
+   const n=wodTours(x);if(n)st.base*=n;continue}
+  if(c==="score"){const m=x.match(WOD_RX.toursN);if(m&&st.amrap&&!st.vu){st.sous=+m[1];st.vu=true}continue}
+  if(c!=="mv")continue;
+  const k=wodCourseLigne(x),lab=x.match(WOD_RX.tlab);
+  if(lab)fixe+=k*lab[1].match(/T\d+/gi).length;else st.km+=k;st.mv=true}
+ fermer();
+ const km=fixe+blocs.filter(b=>b[1]).reduce((s,b)=>s+b[0]*b[1],0),kq=blocs.filter(b=>!b[1]).reduce((s,b)=>s+b[0],0);
+ return [Math.round(km*10)/10,Math.round(kq*10)/10]}
+/* Jambes : 0 aucun, 1 un peu, 2 WOD chargé (fentes + autre mouvement de jambes, ≥ 60 reps de jambes écrites, sans
+   multiplier par les tours, ou force lourde : RM ou ≥ 80 kg en squat, soulevé de terre, clean) */
+function wodJambes(L,C){let it=C.indexOf("tot");if(it<0)it=L.length;
+ const pres=[];let reps=0,lourd=false,schema=0,force=false;
+ for(let i=0;i<it;i++){const x=L[i],c=C[i],sch=x.match(WOD_RX.schema);
+  if(c==="tete"){schema=sch?sch[1].match(/\d+/g).reduce((a,b)=>a+ +b,0):0;force=false;continue}
+  if(c!=="mv")continue;
+  if(sch&&!wodMv(x)){schema=sch[1].match(/\d+/g).reduce((a,b)=>a+ +b,0);continue}
+  const kgs=[...x.matchAll(/(\d+(?:[.,]\d+)?)\s*kg/gi)].map(m=>wodNb(m[1]));
+  let masque=x;const tr=[];
+  WOD_MOUV.forEach(m=>{m.rx.lastIndex=0;for(const y of masque.matchAll(m.rx))tr.push([y.index,y.index+y[0].length,m.k,m.j]);masque=masque.replace(m.rx,s=>" ".repeat(s.length))});
+  tr.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  if(!tr.length&&force&&kgs.some(v=>v>=80))lourd=true; // « Back squat » puis « 3 × 110 kg »
+  let fin=0;
+  tr.forEach(([s,e,k,j])=>{if(j){if(!pres.includes(k))pres.push(k);
+    const n=x.slice(fin,s).split(WOD_RX.sep).pop().match(WOD_RX.nombre),u=n?(n[2]||"").toLowerCase():"";
+    if(n&&k!=="sledpush"&&!["cal","calories","km"].includes(u)&&(u!=="m"||k==="fentes"))reps+=wodNb(n[1]);else if(!n&&schema)reps+=schema;
+    if(WOD_FORCE.includes(k)){force=true;if(/\brm\b/i.test(x)||kgs.some(v=>v>=80))lourd=true}}
+   fin=e})}
+ if(!pres.length)return [0,[]];
+ return [lourd||reps>=60||(pres.includes("fentes")&&pres.length>=2)?2:1,pres]}
+function lireWod(texte){const L=wodLignes(texte),C=L.map(wodClasse);if(!C.includes("mv"))return {km:null,wod:null};
+ const [km,kq]=wodCourse(L,C),[j,pres]=wodJambes(L,C),M=Object.fromEntries(WOD_MOUV.map(m=>[m.k,m.l])),w={l:L.slice(0,30),j};
+ if(pres.length)w.jt=pres.map(k=>M[k]).join(", ");if(kq>0)w.kq=kq;
+ return {km:km>0&&km<=15?km:null,wod:w}}
+/* Affichage : en-tête suivi de ses mouvements (« AMRAP 14' : a · b · c »), le reste (score, repos, totaux) à part */
+function wodGroupes(w){const L=Array.isArray(w&&w.l)?w.l:(w&&w.t?[w.t]:[]),C=L.map(wodClasse),G=[];let cur=null;
+ const pousse=()=>{if(cur){G.push(cur);cur=null}};
+ L.forEach((x,i)=>{const c=C[i],nx=C.slice(i+1).find(y=>y!=="autre");
+  if(c==="tete"){pousse();cur={h:x,m:[]};return}
+  if(c==="mv"&&/^cash/i.test(x)){pousse();G.push({h:x,m:[]});return}
+  if(c==="mv"||(c==="repos"&&cur&&nx==="mv")){if(!cur)cur={h:"",m:[]};cur.m.push(x);return}
+  pousse();G.push({h:x,m:[]})});
+ pousse();
+ return G.map(g=>({h:g.m.length?g.h.replace(/\s*:\s*$/,""):g.h,m:g.m}))}
+function wodMvTxt(g){return g.m.map(x=>x.replace(/\s*:\s*$/,"")).join(" · ")}
+function wodGroupeTxt(g){return g.h&&g.m.length?`${g.h} : ${wodMvTxt(g)}`:g.h||wodMvTxt(g)}
+function wodTexte(w,sep){return wodGroupes(w).map(wodGroupeTxt).join(sep||" / ")}
+function wodM(k){return k<1?`${Math.round(k*1000)} m`:`${fr(k)} km`}
+/* WOD affiché tel qu'il est écrit : une ligne si c'est court, sinon repliable (ouvert / fermé gardé entre deux affichages) */
+const WOD_OUVERTS=new Set();
+document.addEventListener("toggle",e=>{const d=e.target;if(d&&d.dataset&&d.dataset.wod)d.open?WOD_OUVERTS.add(d.dataset.wod):WOD_OUVERTS.delete(d.dataset.wod)},true);
+function wodTxt(a,tag){const w=a&&a.wod;if(!w)return "";const G=wodGroupes(w);if(!G.length)return "";tag=tag||"span";
+ const li=g=>g.h&&g.m.length?`<strong>${esc(g.h)}</strong> : ${esc(wodMvTxt(g))}`:esc(wodGroupeTxt(g));
+ if(G.length===1)return `<${tag} class="small wodlu1"><span class="muted">WOD :</span> ${li(G[0])}</${tag}>`;
+ return `<details class="wodlu small" data-wod="${esc(a.id)}"${WOD_OUVERTS.has(a.id)?" open":""}><summary><span class="wod1">WOD : ${esc(G.map(wodGroupeTxt).join(" / "))}</span><span class="wodtout">Le WOD, tel qu'il est écrit</span></summary><ul>${G.map(g=>`<li>${li(g)}</li>`).join("")}</ul></details>`}
 /* Effort d'un WOD saisi à la main (pas d'effort relatif Strava) : durée × (0,5 × RPE − 1,5), calé sur tes box Strava
    (≈ 2,5 par minute à RPE 8 : 40' → ~100, ton habituel). */
 function reEstime(w){return Math.round((+w.min||45)*Math.max(0.3,0.5*(+w.rpe||7)-1.5))}
@@ -759,7 +820,7 @@ function charge(A,d){let a7=0,a28=0;for(let i=0;i<28;i++){const x=dayRE(A,addD(d
  return {date:d,jour:dayRE(A,d),veille:dayRE(A,addD(d,-1)),a7,hab:Math.round(hab),base:Math.round(base),ratio:Math.round(a7/base*100)/100}}
 function etatRatio(r){return r>1.5?["rouge","Trop vite"]:r>1.3?["orange","En hausse"]:r<0.8?["vert","Basse"]:["vert","Zone utile"]}
 /* v57 (03/12 — Jules : « récupère les descriptions des WOD HYROX et adapte par rapport aux entraînements ») : le contenu des
-   WOD est lu dans la description Strava (outils/maj_strava.py, lire_wod → a.wod = {t, j, jt}). Lendemain d'un WOD chargé
+   WOD est lu dans la description Strava (outils/maj_strava.py, lire_wod → a.wod = {l : lignes telles qu'écrites, j, jt, kq}). Lendemain d'un WOD chargé
    en jambes (j = 2 : ≥ 60 fentes, ou ≥ 150 reps de wall balls / squats / step-ups / box jumps / burpee jumps…), la séance
    de salle avec des jambes est allégée sur les jambes ; les runs ne bougent pas. */
 function conseilSeance(it,niv,wv){const b=conseilBase(it,niv);
@@ -913,7 +974,6 @@ function itemRow(d,it,isT,s,w){
    retour et la course du WOD ; la 1re box du jour (par l'heure) reste celle de la séance prévue. */
 function boxActs(d,A){const n=d.items.filter(x=>x.k==="box"&&!x.cancel&&!x.replaced).length,
  L=A.filter(a=>a.d===d.date&&a.k==="box").sort((a,b)=>(a.h||"").localeCompare(b.h||""));return {prevue:L.slice(0,n),plus:L.slice(n)}}
-function wodTxt(a,tag){tag=tag||"span";return a&&a.wod&&a.wod.t?`<${tag} class="muted small">WOD : ${esc(a.wod.t)}</${tag}>`:""}
 function enPlusRow(a,A){const r=retourSeance(a,A),k="plus|"+a.id,b=wodBtn(a,k,a.d,a.n);
  return `<div class="it"><div class="txt"><strong><span class="chip moved">En plus</span>${esc((a.n||"Box").split("\n")[0])}</strong>${r?`<span class="muted small">${esc(r)}</span>`:""}${wodTxt(a)}${wodRow(a)}${b?`<span class="row" style="gap:14px">${b}</span>`:""}</div><span class="st fait">✓ Fait</span></div>`+(WODF&&WODF.key===k?wodForm():"")}
 /* v59 : saisir le WOD d'une box (pas enregistrée sur Strava, ou enregistrée sans description) */
@@ -930,10 +990,13 @@ function wodForm(){const f=WODF,w=f.id?WODS[f.id]:null;
   <label class="small">Le WOD<textarea id="wf-t" rows="8" placeholder="Colle ou écris le WOD, une ligne par mouvement. Ex. :&#10;3 rounds&#10;800 m Run&#10;30 Goblet Squats @24 kg&#10;30 Burpees">${esc(w?w.txt||"":"")}</textarea></label>
   <p class="small muted" id="wf-lu" aria-live="polite"></p>
   <div class="chips"><button type="button" class="btn" data-wfsave="1">Enregistrer</button><button type="button" class="chipbtn" data-wfclose="1">Annuler</button>${w?`<button type="button" class="chipbtn danger" data-wfdel="1">Supprimer</button>`:""}</div></div>`}
-function wodApercu(){const f=WODF,el=$("#wf-lu"),t=$("#wf-t");if(!f||!el||!t)return;const p=lireWod(t.value),v=t.value.trim();
- el.textContent=[p.wod?"Lu : "+p.wod.t+(p.wod.j===2?" · jambes très chargées : séance de jambes allégée le lendemain":""):v?"Aucun mouvement reconnu : le texte est gardé tel quel.":"",
+function wodApercu(){const f=WODF,el=$("#wf-lu"),t=$("#wf-t");if(!f||!el||!t)return;const p=lireWod(t.value),v=t.value.trim(),w=p.wod;
+ const lu=w?[p.km?`course ${fr(p.km)} km`:"",w.kq?`${wodM(w.kq)} de course par tour d'AMRAP (tours non écrits : corrige les km après)`:"",
+  w.j===2?`jambes chargées (${w.jt}) : séance de jambes allégée le lendemain`:w.j===1?`jambes : ${w.jt}`:""].filter(Boolean):[];
+ el.textContent=[w?"Lu : "+(lu.length?lu.join(" · "):"le WOD s'affichera tel que tu l'écris"):v?"Aucun mouvement reconnu : le texte est gardé tel quel.":"",
   f.sid?"":`effort estimé ~${reEstime(f)}`].filter(Boolean).join(" · ")}
-function wodRow(a){if(!a)return "";const v=kmWod(a),src=BOXKM[a.id]!=null?"corrigé":BOXKM_SRV[a.id]!=null||a.kb?(a.kbMan?"lue dans ton texte":"lu sur Strava"):a.wod?(a.man||a.manTxt?"aucune dans ton texte":"aucune d'après Strava"):"à renseigner";
+function wodRow(a){if(!a)return "";const v=kmWod(a),q=a.wod&&a.wod.kq,
+ src=BOXKM[a.id]!=null?"corrigé":BOXKM_SRV[a.id]!=null||a.kb?(a.kbMan?"lue dans ton texte":"lu sur Strava")+(q?` + ${wodM(q)} par tour d'AMRAP sans score`:""):q?`${wodM(q)} par tour, tours non écrits : à corriger`:a.wod?(a.man||a.manTxt?"aucune dans ton texte":"aucune d'après Strava"):"à renseigner";
  return `<span class="wodkm"><span class="muted small">Course dans le WOD${src?` (${src})`:""}</span><span class="step sm"><button type="button" data-bkm="${esc(a.id)}" data-dv="-0.2" aria-label="Moins 200 m">−</button><span>${fr(v)} km</span><button type="button" data-bkm="${esc(a.id)}" data-dv="0.2" aria-label="Plus 200 m">+</button></span></span>`}
 /* Modifier une séance : cette semaine (n'importe quel jour, même passé) ou chaque semaine (semaine type) */
 function editPanel(d,it,w){
@@ -1030,7 +1093,7 @@ function renderSemaine(){
   <div class="row"><button class="btn" id="rsave" ${DB?"":"disabled"}>Enregistrer</button><span class="muted small" id="rmsg">${esc(RESS_MSG||(DB?"":"Enregistrement indisponible dans cette vue"))}</span></div></div>`;
  h+=pushBlock();
  h+=`<div class="block"><h3>Envoyer à mon coach</h3><p class="muted small">Tes séances salle, WOD saisis, ressentis, repas importés, séances déplacées, annulées ou ajoutées des 7 derniers jours et ta semaine type, prêts à coller dans la conversation Claude.</p><div class="row"><button class="btn" id="sendc">Partager mes saisies</button><span class="muted small" id="sendmsg"></span></div></div>`;
- h+=`<p class="small muted" style="text-align:center">Version 59 · 18/12</p>`;
+ h+=`<p class="small muted" style="text-align:center">Version 60 · 18/12</p>`;
  const el=$("#v-semaine");el.innerHTML=h;
  el.querySelectorAll("[data-wk]").forEach(b=>b.onclick=()=>{WI=Math.max(0,Math.min(WEEKS.length-1,WI+ +b.dataset.wk));renderSemaine()});
  el.querySelectorAll("[data-salle]").forEach(b=>b.onclick=()=>{openSalle(b.dataset.salle)});
@@ -1148,7 +1211,8 @@ function coachText(){const from=addD(TODAY,-6);
  if(bk.length)t+="\n\nCourse dans les WOD (corrigée) :\n"+bk.join("\n");
  const wm=Object.entries(WODS).filter(([,w])=>w&&w.d>=from).sort((a,b)=>a[1].d.localeCompare(b[1].d)).map(([id,w])=>{const a=acts().find(x=>x.wodMan===id),p=lireWod(w.txt||"");
   const tete=a&&!a.man?`${a.n.split("\n")[0]} (Strava, effort ${a.re??"?"})`:`${w.n||"WOD CrossFit"} (saisi dans l'app : ${w.min}', RPE ${w.rpe}, effort estimé ~${reEstime(w)})`;
-  return `- ${dm(w.d)} ${tete}${p.wod?" — lu : "+p.wod.t:""}`+(w.txt?"\n"+w.txt.split("\n").map(l=>"   "+l).join("\n"):"")});
+  const lu=p.wod?[p.km?`course ${fr(p.km)} km`:"",p.wod.kq?`${wodM(p.wod.kq)} de course par tour d'AMRAP`:"",p.wod.j?`jambes ${p.wod.j===2?"chargées":"un peu"} (${p.wod.jt})`:""].filter(Boolean).join(", "):"";
+  return `- ${dm(w.d)} ${tete}${lu?" — lu : "+lu:""}`+(w.txt?"\n"+w.txt.split("\n").map(l=>"   "+l).join("\n"):"")});
  if(wm.length)t+="\n\nWOD saisis dans l'app :\n"+wm.join("\n");
  const rp=Object.keys(REPAS).filter(d=>d>=from).sort();
  if(rp.length)t+="\n\nRepas (MyFitnessPal) :\n"+rp.map(d=>{const r=REPAS[d],c=cibles(d);return `- ${dm(d)} : ${r.kcal} kcal · P ${r.p} · G ${r.g} · L ${r.l} (cible ${c.kcal} kcal, ${JT[c.t].toLowerCase()})`}).join("\n");

@@ -81,9 +81,25 @@
     "re": 30,
     "s": null,
     "wod": {
-     "t": "30 thrusters · 30 handstand push-ups · 9 squats · ergs : machines",
-     "j": 1,
-     "jt": "30 thrusters, 9 squats"
+     "l": [
+      "PART 1 — FOR TIME",
+      "2 blocs — Time cap : 7’ par bloc",
+      "Cash-in : 500 m Erg",
+      "3 rounds :",
+      "10 One Arm Thrusters",
+      "10 Kipping HSPU",
+      "2’ REST entre les blocs.",
+      "PART 2 — STRENGTH",
+      "10’ TO BUILD — 3 RM Back Squat",
+      "3 × 70 kg",
+      "3 × 80 kg",
+      "3 × 90 kg",
+      "3 × 100 kg",
+      "3 × 110 kg",
+      "3 RM du jour : 110 kg"
+     ],
+     "j": 2,
+     "jt": "thrusters, squats"
     }
    },
    {
@@ -108,9 +124,22 @@
     "re": 78,
     "s": null,
     "wod": {
-     "t": "AMRAP, par tour : 24 fentes · 36 squats · ergs : vélo, Echo Bike",
-     "j": 1,
-     "jt": "24 fentes, 36 squats"
+     "l": [
+      "AMRAP 14’",
+      "1 000 m Bike /28 cal Echo Bike",
+      "24 Goblet Walking Lunges (KB 20 kg)",
+      "36 Air Squats",
+      "Score : 3 tours complets",
+      "3’ REST",
+      "AMRAP 14’",
+      "500 m Row ou SkiErg",
+      "12 Burpee Pull-ups",
+      "24 Hang DB Snatches (17,5 kg)",
+      "Score : 2 tours + 8 Burpee Pull-ups",
+      "Durée totale : 31’"
+     ],
+     "j": 2,
+     "jt": "fentes, squats"
     }
    },
    {
@@ -145,11 +174,21 @@
     "min": 39.4,
     "re": 59,
     "s": null,
-    "kb": 1.6,
     "wod": {
-     "t": "course 1,6 km · sled push · fentes · 48 burpee box jumps",
+     "l": [
+      "EMOM 12’ – 4 rounds",
+      "Min 1 : 1 aller Heavy Sled Push",
+      "Min 2 : 1 aller Heavy Double DB Walking Lunges",
+      "Min 3 : Rest",
+      "AMRAP 20’",
+      "12/15 Cal",
+      "12 Burpee Box Jumps",
+      "400 m Run",
+      "Durée totale : 32 minutes"
+     ],
      "j": 2,
-     "jt": "sled push, fentes, 48 burpee box jumps"
+     "jt": "sled push, fentes, burpee box jumps",
+     "kq": 0.4
     }
    },
    {
@@ -185,9 +224,18 @@
     "re": 41,
     "s": null,
     "wod": {
-     "t": "navettes · tractions · 40 burpees · 50 cleans · ergs : rameur, SkiErg",
+     "l": [
+      "E2MOM – 10’ (5 rounds)",
+      "8 Shuttle Runs",
+      "Max Pull-ups",
+      "For Time – TC 14’",
+      "Cash-in : 1 000 m Row / SkiErg",
+      "Then 5 rounds :",
+      "8 Burpees Over the Bar",
+      "10 Hang Clean & Jerk @30/40 kg"
+     ],
      "j": 1,
-     "jt": "50 cleans"
+     "jt": "cleans"
     }
    },
    {
@@ -201,9 +249,21 @@
     "re": 79,
     "s": null,
     "wod": {
-     "t": "210 wall balls · 50 sit-ups · 50 fentes · 50 burpees · ergs : rameur, SkiErg, Echo Bike, vélo",
+     "l": [
+      "HYROX – WOD en duo | TC 37’",
+      "50 Wall Balls",
+      "1 000 m Row + 50 Sit-ups synchro",
+      "40 Wall Balls",
+      "1 000 m SkiErg + 50 Russian KB Swings synchro",
+      "30 Wall Balls",
+      "40 cal Echo Bike (30/40 selon catégorie) + 50 fentes arrière KB synchro",
+      "40 Wall Balls",
+      "2 000 m Bike + 50 Burpees synchro",
+      "50 Wall Balls",
+      "Total en duo : 210 Wall Balls, 4 000 m d’ergos, 30/40 cal Echo Bike et 200 répétitions synchronisées."
+     ],
      "j": 2,
-     "jt": "210 wall balls, 50 fentes"
+     "jt": "wall balls, kettlebell swings, fentes"
     }
    },
    {
@@ -295,9 +355,23 @@
     "s": null,
     "kb": 3.6,
     "wod": {
-     "t": "course 3,6 km · 192 wall balls · 96 burpee box jumps",
+     "l": [
+      "HYROX Simulation",
+      "Every 15’ × 3 sets — 45 min",
+      "600 m Run",
+      "32 Wall Balls",
+      "28 Burpee Box Jumps",
+      "32 Wall Balls",
+      "600 m Run",
+      "Chaque pause aux Wall Balls = 4 Burpee Box Jumps supplémentaires.",
+      "Pénalités : 4 / 4 / 4",
+      "Volume total :",
+      "3,6 km Run",
+      "192 Wall Balls",
+      "96 Burpee Box Jumps (dont 12 de pénalité)"
+     ],
      "j": 2,
-     "jt": "192 wall balls, 96 burpee box jumps"
+     "jt": "wall balls, burpee box jumps"
     }
    },
    {
@@ -311,9 +385,28 @@
     "re": 107,
     "s": null,
     "wod": {
-     "t": "200 m de farmers carry · 80 m de fentes · 75 wall balls · 40 burpees · ergs : SkiErg, Echo Bike, vélo, rameur",
+     "l": [
+      "4 × 8’ AMRAP — 2’ REST",
+      "A — 5 rounds",
+      "250 m SkiErg",
+      "40 m Farmer Carry",
+      "B — 4 rounds",
+      "12 cal Echo Bike",
+      "20 m DB Walking Lunges",
+      "C — 5 rounds",
+      "500 m Bike",
+      "15 Wall Balls",
+      "D — 5 rounds",
+      "250 m Row",
+      "8 Burpees Over Row",
+      "Score : 19 rounds | 38 min",
+      "SkiErg : 1 250 m",
+      "Echo Bike : 48 cal",
+      "Bike : 2 500 m",
+      "Row : 1 250 m"
+     ],
      "j": 2,
-     "jt": "80 m de fentes, 75 wall balls"
+     "jt": "fentes, wall balls"
     }
    },
    {
@@ -338,9 +431,27 @@
     "re": 102,
     "s": null,
     "wod": {
-     "t": "140 burpees · 220 fentes · ergs : SkiErg, rameur, Echo Bike, vélo",
+     "l": [
+      "WOD AEROX – Team of 2 For Time – TC 32’",
+      "A",
+      "1 000 m SkiErg",
+      "20 Burpees to Plate",
+      "70 Reverse Lunges Synchro",
+      "B",
+      "1 000 m Row",
+      "30 Burpees to Plate",
+      "60 Reverse Lunges Synchro",
+      "C",
+      "60 cal Echo Bike",
+      "40 Burpees to Plate",
+      "50 Reverse Lunges Synchro",
+      "D",
+      "2000 m Bike",
+      "50 Burpees to Plate",
+      "40 Reverse Lunges Synchro"
+     ],
      "j": 2,
-     "jt": "220 fentes"
+     "jt": "fentes"
     }
    },
    {
@@ -476,9 +587,19 @@
     "s": null,
     "kb": 2.2,
     "wod": {
-     "t": "course 2,2 km · 36 burpee box jumps · 150 squats · ergs : SkiErg, rameur",
+     "l": [
+      "Bloc 1 – Every 5’ × 3",
+      "T1 : 18 cal SkiErg / 12 Burpees Box Jump / 18 cal SkiErg",
+      "T2 : 18 cal RowErg / 12 Burpees Box Jump / 18 cal RowErg",
+      "T3 : 18 cal SkiErg / 12 Burpees Box Jump / 18 cal SkiErg",
+      "Rest 3 min",
+      "Bloc 2 – Every 5’ × 3",
+      "T1 & T2 : 50 Air Squats + 600 m Run",
+      "T3 : 50 Air Squats + 1 000 m Run",
+      "Dernier tour : +1’20 hors time cap (6’20)."
+     ],
      "j": 2,
-     "jt": "36 burpee box jumps, 150 squats"
+     "jt": "burpee box jumps, squats"
     }
    },
    {
@@ -514,9 +635,16 @@
     "re": 86,
     "s": null,
     "wod": {
-     "t": "48 devil press · 90 wall balls · ergs : Echo Bike, SkiErg",
+     "l": [
+      "8 DB Devil Press @22,5 kg",
+      "8–12 cal Echo Bike",
+      "1’ Rest",
+      "15 Wall Balls @9 kg",
+      "12–15 cal SkiErg",
+      "6 tours – 30 min"
+     ],
      "j": 1,
-     "jt": "90 wall balls"
+     "jt": "wall balls"
     }
    },
    {
@@ -575,9 +703,22 @@
     "s": null,
     "kb": 1.0,
     "wod": {
-     "t": "course 1 km · 120 sit-ups · 90 step-ups · 60 box jumps · ergs : Echo Bike, SkiErg, machines",
+     "l": [
+      "TC : 32’ | Réalisé : 35’23 (+3’23)",
+      "120 cal Echo Bike (110/140 cal)",
+      "30 Sit-ups",
+      "90 Step-ups",
+      "30 Sit-ups",
+      "80 cal SkiErg (80/100 cal)",
+      "30 Sit-ups",
+      "60 Box Jumps",
+      "30 Sit-ups",
+      "1 000 m Run",
+      "Bilan :",
+      "200 cal Erg | 120 Sit-ups | 90 Step-ups | 60 Box Jumps | 1 km Run"
+     ],
      "j": 2,
-     "jt": "90 step-ups, 60 box jumps"
+     "jt": "step-ups, box jumps"
     }
    },
    {
@@ -668,9 +809,25 @@
     "re": 76,
     "s": null,
     "wod": {
-     "t": "45 step-ups · sled push · 45 burpees · 45 wall balls · ergs : vélo, Echo Bike, rameur, SkiErg",
-     "j": 1,
-     "jt": "45 step-ups, sled push, 45 wall balls"
+     "l": [
+      "HYROX — 4 BLOCS FOR TIME",
+      "7 min/bloc | 1 min repos",
+      "BLOC 1 — BIKE (9-15-21)",
+      "Cal BikeErg",
+      "DB Box Step-Ups (2 × 12,5 kg)",
+      "BLOC 2 — ECHO BIKE (6-12-18)",
+      "Cal Echo Bike",
+      "Sled Push (1 A/R)",
+      "BLOC 3 — ROW (9-15-21)",
+      "Cal RowErg",
+      "Burpees Over the Rower",
+      "BLOC 4 — SKI (9-15-21)",
+      "Cal SkiErg",
+      "Wall Balls (9 × 12 kg / 15 × 9 kg / 21 × 9 kg)",
+      "32 min au total"
+     ],
+     "j": 2,
+     "jt": "step-ups, sled push, wall balls"
     }
    },
    {
@@ -740,9 +897,27 @@
     "s": null,
     "kb": 2.4,
     "wod": {
-     "t": "course 2,4 km · 90 squats · 90 burpees · ergs : vélo, SkiErg, rameur",
-     "j": 1,
-     "jt": "90 squats"
+     "l": [
+      "ROUND 1 — 9’21",
+      "800 m Run",
+      "30 Goblet Squats @24 kg",
+      "1 000 m BikeErg",
+      "30 Burpees",
+      "ROUND 2 — 12’06",
+      "800 m Run",
+      "30 Goblet Squats @24 kg",
+      "500 m SkiErg",
+      "30 Burpees",
+      "ROUND 3 — 11’46",
+      "800 m Run",
+      "30 Goblet Squats @24 kg",
+      "500 m RowErg",
+      "30 Burpees",
+      "Time : 33’13 | TC : 32’00",
+      "WOD terminé — Time Cap dépassé de 1’13"
+     ],
+     "j": 2,
+     "jt": "squats"
     }
    },
    {
@@ -1010,9 +1185,20 @@
     "s": null,
     "kb": 1.8,
     "wod": {
-     "t": "course 1,8 km · burpee box jumps · 36 squats · fentes · ergs : rameur, SkiErg, vélo, Echo Bike",
+     "l": [
+      "3 tours :",
+      "A :",
+      "20 cal Row / SkiErg (15 cal femmes)",
+      "Max Burpee Box Jumps",
+      "B :",
+      "20 cal BikeErg / Echo Bike (15 cal femmes)",
+      "12 Goblet Squats : 20 kg (T1 & T2), 16 kg (T3)",
+      "Max Goblet Walking Lunges",
+      "C :",
+      "600 m Run"
+     ],
      "j": 2,
-     "jt": "burpee box jumps, 36 squats, fentes"
+     "jt": "burpee box jumps, squats, fentes"
     }
    },
    {
@@ -1068,9 +1254,17 @@
     "re": 69,
     "kb": 0.8,
     "wod": {
-     "t": "course 0,8 km · sled push · sled pull · 60 burpees · 100 wall balls · ergs : SkiErg, rameur",
-     "j": 1,
-     "jt": "sled push, 100 wall balls"
+     "l": [
+      "HYROX WOD — en binôme",
+      "Départ sur 1000 m SkiErg partagé :",
+      "Puis Sled Push + Sled Pull : environ 5 allers-retours chacun.",
+      "Ensuite 800 m run en 4’15.",
+      "1000 m Row partagé :",
+      "60 Burpees Plate : séries de 10 chacun jusqu’à 60.",
+      "100 Wall Balls : séries de 10 chacun jusqu’à 100."
+     ],
+     "j": 2,
+     "jt": "sled push, wall balls"
     }
    },
    {
@@ -1084,9 +1278,17 @@
     "re": 109,
     "kb": 2.0,
     "wod": {
-     "t": "course 2 km · 80 m de burpee broad jumps · 80 m de fentes · 100 wall balls · ergs : SkiErg, rameur",
+     "l": [
+      "Every 6’ × 2 sets",
+      "A — 40 m Burpee Broad Jumps + 40 m DB Walking Lunges (2×10 kg)",
+      "B — 1 000 m Run",
+      "C — 36/45 cal Ski/Row + 50 Wall Balls",
+      "Wall Balls :",
+      "Tour 1 → 50 reps @ 9 kg",
+      "Tour 2 → 40 reps @ 6 kg"
+     ],
      "j": 2,
-     "jt": "80 m de burpee broad jumps, 80 m de fentes, 100 wall balls"
+     "jt": "burpee broad jumps, fentes, wall balls"
     }
    },
    {
@@ -1129,7 +1331,14 @@
     "min": 35.5,
     "re": 81,
     "wod": {
-     "t": "sled push · navettes · fentes · ergs : rameur, SkiErg",
+     "l": [
+      "1´15ON/45’OFF X 3 SET",
+      "A. MAX CAL ROW 13/16 cal",
+      "B. MAX SLED PUSH (170kg)",
+      "C. MAX SHUTTLE RUN 7/8 A/R",
+      "D. MAX CAL SKI 13/16 cal",
+      "E. MAX DOUBLE DB WALKING LUNGES 15kg"
+     ],
      "j": 2,
      "jt": "sled push, fentes"
     }
@@ -1205,9 +1414,21 @@
     "re": 97,
     "kb": 4.8,
     "wod": {
-     "t": "course 4,8 km · 80 push press · 160 fentes · 120 snatch",
+     "l": [
+      "FOR TIME - TC 50'",
+      "2 rounds",
+      "400m run",
+      "40 DB push press",
+      "800m run",
+      "80 lungees",
+      "1200m run",
+      "60 snatch plate 20/15kg",
+      "W DB 1x15/12.5kg",
+      "M DB 1x22.5/17.5kg",
+      "SCORE 42’"
+     ],
      "j": 2,
-     "jt": "160 fentes"
+     "jt": "fentes"
     }
    },
    {
@@ -1231,9 +1452,21 @@
     "re": 43,
     "kb": 0.8,
     "wod": {
-     "t": "course 0,8 km · sled pull · sled push · 32 curls · 160 m de farmers carry · 32 burpee broad jumps · 48 floor press",
+     "l": [
+      "Warm-up",
+      "Renfo 4 rounds",
+      "10 m Sled Pull + Sled Push — 5 × 20 kg + poids du chariot",
+      "8 Ring Biceps Curl",
+      "40 m Farmer Carry — 2 × 32 kg",
+      "WOD — FOR TIME — 4 rounds TC 14’",
+      "8 Burpee Broad Jumps — 1 m",
+      "200 m Run",
+      "12 Double DB Floor Press — 2 × 22,5 kg",
+      "1 min de repos",
+      "SCORE : 12’07"
+     ],
      "j": 1,
-     "jt": "sled push, 32 burpee broad jumps"
+     "jt": "sled push, burpee broad jumps"
     }
    },
    {
@@ -1317,9 +1550,17 @@
     "re": 78,
     "kb": 1.6,
     "wod": {
-     "t": "course 1,6 km · 80 thrusters · 48 burpee box jumps · ergs : vélo, rameur, Echo Bike, SkiErg",
+     "l": [
+      "4 ROUNDS",
+      "400m RUN",
+      "30/42 CALORIES (BIKE/ROW/ECHO BIKE/SKI)",
+      "20 DB THRUSTER",
+      "12 BURPEE DB BOX STEP OVER",
+      "TC : 30’",
+      "Score : 29’55"
+     ],
      "j": 1,
-     "jt": "80 thrusters, 48 burpee box jumps"
+     "jt": "thrusters, burpee box jumps"
     }
    },
    {
@@ -1382,9 +1623,17 @@
     "min": 20.0,
     "re": null,
     "wod": {
-     "t": "30 ground to overhead · 60 thrusters · 90 burpees · 60 tractions · 30 sit-ups",
+     "l": [
+      "AMRAP 15’ Team of 6",
+      "10 Ground to overhead @6",
+      "20m thrusters @4",
+      "30 Burpees @4",
+      "20 pull ups @4",
+      "10 sit ups @6",
+      "3 tours"
+     ],
      "j": 1,
-     "jt": "60 thrusters"
+     "jt": "thrusters"
     }
    },
    {
@@ -1457,9 +1706,29 @@
     "min": 33.3,
     "re": 89,
     "wod": {
-     "t": "150 fentes · 135 sit-ups · 60 burpees · ergs : machines",
+     "l": [
+      "Objectif : 5+ tours",
+      "1 tour :",
+      "30 cal machine",
+      "30 Goblet Reverse Lunges — 20 kg",
+      "30 Sit-ups",
+      "15 Burpees",
+      "Ton résultat",
+      "4 tours complets +",
+      "30 cal SkiErg",
+      "30 reverse lunges @ 20 kg",
+      "15 sit-ups",
+      "Score : 4 tours + 75 reps",
+      "Machines utilisées : 1er tour Echo Bike → 2 tours rameur → 4e tour Echo Bike → 5e tour SkiErg.",
+      "Volume total en 30 min",
+      "150 calories machines",
+      "150 reverse lunges à 20 kg",
+      "135 sit-ups",
+      "60 burpees",
+      "345 reps/calories au total"
+     ],
      "j": 2,
-     "jt": "150 fentes"
+     "jt": "fentes"
     }
    },
    {
