@@ -274,6 +274,9 @@ button.set[aria-pressed="true"] .lbl{text-decoration:line-through}
 .wodform .step{margin-top:4px}
 .addlink{align-self:flex-start}
 .wodkm{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0}
+.prog tr.phr td{font:600 12px var(--font-b);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding:14px 6px 4px;background:transparent}
+.t5 input{min-height:44px;border-radius:10px;border:2px solid var(--line);background:transparent;color:var(--ink);font:400 16px var(--font-b);padding:0 10px;width:8em}
+.t5 label{display:flex;flex-direction:column;gap:4px}
 .wodlu{margin:2px 0}.wodlu summary{min-height:30px;gap:4px;list-style:none}.wodlu summary::-webkit-details-marker{display:none}
 .wodlu summary::before{content:"▸";flex:none}.wodlu[open] summary::before{content:"▾"}
 .wodlu .wod1{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -384,8 +387,9 @@ const SCR=document.getElementById("scroller");
 function ld(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
 function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 
-/* ================= Programme S7 → S12 (fixé le 12/10/2026), S13 → S16 (23/11/2026, d'après la régularité réelle) ================= */
-const EF_TXT="FC 130–140, plafond dur 142. Allure libre, ~8:00–8:30/km à la reprise.";
+/* ================= Programme S7 → S12 (fixé le 12/10/2026), S13 → S16 (23/11/2026, d'après la régularité réelle),
+   S17 → S37 (18/12/2026, jusqu'à HYROX Lyon, 12–16/05/2027) ================= */
+const EF_TXT="FC 130–140, plafond dur 142. Allure libre : ~7:00–7:40/km en décembre, elle suit ta forme.";
 const LD_TXT="En fin d'EF : 6 × 15 s rapides, récupération complète en marchant.";
 const REF_PROTO=["10' d'échauffement progressif","30' continues, FC tenue à 135 ± 3, sans regarder l'allure","Terrain plat, pas de vent","Attendu après 21 jours d'arrêt : indice entre 14,5 et 15,2 (16,20 le 09/09). C'est mécanique, pas une régression."];
 const WEEKS=[
@@ -410,7 +414,49 @@ const WEEKS=[
  {s:14,tag:"Base aérobie",km:11.0,lun:{t:"EF 25'",min:25},mer:{t:"EF 35' + 6 lignes droites",min:35,ld:true},dim:{t:"EF 40'",min:40,long:true}},
  {s:15,tag:"Base aérobie",km:12.5,lun:{t:"EF 30'",min:30},mer:{t:"EF 35' + 6 lignes droites",min:35,ld:true},dim:{t:"EF 45'",min:45,long:true}},
  {s:16,tag:"Décharge",km:8.0,lun:{t:"EF 20'",min:20},mer:{t:"EF 25' + 6 lignes droites",min:25,ld:true},dim:{t:"EF 30'",min:30,long:true},
-  notes:{1:"Décharge : on réduit, on ne supprime pas.",3:"Décharge : on réduit, on ne supprime pas."}}
+  notes:{1:"Décharge : on réduit, on ne supprime pas.",3:"Décharge : on réduit, on ne supprime pas."}},
+ /* 18/12 (v61), demande de Jules : « il faut que l'ensemble de la prog soit enregistré sur l'app et qu'on ne perde pas l'ancien
+    suivi : garder l'ancienne de 16 semaines et ajouter la suite ». S7 → S16 ci-dessus inchangées ; S17 → S37 jusqu'à HYROX
+    Lyon (12–16/05/2027, Eurexpo). Objectif de Jules (28/11) : courir à 4:30/km au HYROX (mai 2026 : 1h15, courses à 5:07).
+    Relevé S13 → S16 : 6 runs sur 9 (le lundi une fois), 73 / 112 / 92 % en course pure, box mardi et jeudi (+ un WOD certains
+    vendredis), aucune séance de salle sur Strava ; étape S13 → S15 non remplie → pas de tempo en S17.
+    - Phase 1 (→ 10/01) : 3 runs, la sortie du dimanche monte à 55' ; test 5 km le samedi 09/01 (S19).
+    - Dès S19 : 4 runs. Séance de qualité le SAMEDI (seuil, fractions, allure course, run HYROX), pas le mercredi : box mardi +
+      seuil mercredi + box jeudi, c'est l'enchaînement que Jules demande d'éviter (instructions du projet, gestion de la charge).
+      Mercredi : EF + lignes droites entre les deux box ; dimanche : EF longue ; lundi : EF courte, la première à sauter.
+    - Allures : d'après le test 5 km (a5(), onglet Course) ; 2e test le samedi 20/03 (S29).
+    - Décharge en S22, S28, S32 ; affûtage S35 → S37.
+    Cible km : EF à ~7:30/km + séances de qualité (échauffement 15', retour au calme 10'). Séance de qualité : q = {k : seuil
+    (n × w', récup r'), frac (n × 1 km à l'allure 5 km), course (n × 1 km à l'allure course HYROX), test (5 km), rappel
+    (n × 1' dans une EF courte), hyrox (n × (1 km + station))}. Notes : clé = jour (0–6, S7 → S16) ou séance (full2, run2…). */
+ {s:17,tag:"Base aérobie",km:16.0,lun:{t:"EF 30'",min:30},mer:{t:"EF 35' + 6 lignes droites",min:35,ld:true},dim:{t:"EF 50'",min:50,long:true}},
+ {s:18,tag:"Base aérobie",km:17.0,lun:{t:"EF 30'",min:30},mer:{t:"EF 40' + 6 lignes droites",min:40,ld:true},dim:{t:"EF 55'",min:55,long:true}},
+ {s:19,tag:"Test 5 km",km:20.0,lun:{t:"EF 20'",min:20},mer:{t:"EF 30' + 6 lignes droites",min:30,ld:true},sam:{t:"Test 5 km",min:50,q:{k:"test"}},dim:{t:"EF 35'",min:35},
+  notes:{full2:"Veille du test 5 km : haut du corps seulement.",run2:"Ton chrono règle les allures de toute la suite : entre-le dans l'onglet Course.",run3:"Lendemain du test : tranquille, FC 130–135."}},
+ {s:20,tag:"Seuil",km:22.0,lun:{t:"EF 20'",min:20},mer:{t:"EF 30' + 6 lignes droites",min:30,ld:true},sam:{t:"Seuil 3 × 8'",min:53,q:{k:"seuil",n:3,w:8,r:2}},dim:{t:"EF 50'",min:50,long:true}},
+ {s:21,tag:"Seuil",km:25.0,lun:{t:"EF 25'",min:25},mer:{t:"EF 30' + 6 lignes droites",min:30,ld:true},sam:{t:"Seuil 4 × 8'",min:63,q:{k:"seuil",n:4,w:8,r:2}},dim:{t:"EF 55'",min:55,long:true}},
+ {s:22,tag:"Décharge",km:19.0,lun:{t:"EF 20'",min:20},mer:{t:"EF 25' + 6 lignes droites",min:25,ld:true},sam:{t:"Seuil 2 × 8'",min:43,q:{k:"seuil",n:2,w:8,r:2}},dim:{t:"EF 45'",min:45,long:true},
+  notes:{box1:"Décharge : on réduit, on ne supprime pas.",box2:"Décharge : on réduit, on ne supprime pas."}},
+ {s:23,tag:"Seuil",km:26.0,lun:{t:"EF 25'",min:25},mer:{t:"EF 35' + 6 lignes droites",min:35,ld:true},sam:{t:"Seuil 3 × 10'",min:59,q:{k:"seuil",n:3,w:10,r:2}},dim:{t:"EF 60'",min:60,long:true}},
+ {s:24,tag:"Seuil",km:27.0,lun:{t:"EF 30'",min:30},mer:{t:"EF 35' + 6 lignes droites",min:35,ld:true},sam:{t:"Seuil 2 × 15'",min:58,q:{k:"seuil",n:2,w:15,r:3}},dim:{t:"EF 65'",min:65,long:true}},
+ {s:25,tag:"Volume",km:29.5,lun:{t:"EF 30'",min:30},mer:{t:"EF 40' + 6 lignes droites",min:40,ld:true},sam:{t:"Seuil 3 × 12'",min:65,q:{k:"seuil",n:3,w:12,r:2}},dim:{t:"EF 70'",min:70,long:true}},
+ {s:26,tag:"Volume",km:29.0,lun:{t:"EF 30'",min:30},mer:{t:"EF 40' + 6 lignes droites",min:40,ld:true},sam:{t:"Fractions 5 × 1 km",min:58,q:{k:"frac",n:5,r:2}},dim:{t:"EF 75'",min:75,long:true}},
+ {s:27,tag:"Volume",km:33.0,lun:{t:"EF 35'",min:35},mer:{t:"EF 45' + 6 lignes droites",min:45,ld:true},sam:{t:"Seuil 2 × 20'",min:68,q:{k:"seuil",n:2,w:20,r:3}},dim:{t:"EF 80'",min:80,long:true}},
+ {s:28,tag:"Décharge",km:23.0,lun:{t:"EF 25'",min:25},mer:{t:"EF 30' + 6 lignes droites",min:30,ld:true},sam:{t:"Seuil 2 × 10'",min:47,q:{k:"seuil",n:2,w:10,r:2}},dim:{t:"EF 60'",min:60,long:true},
+  notes:{box1:"Décharge : on réduit, on ne supprime pas.",box2:"Décharge : on réduit, on ne supprime pas."}},
+ {s:29,tag:"Test 5 km",km:25.5,lun:{t:"EF 30'",min:30},mer:{t:"EF 35' + 6 lignes droites",min:35,ld:true},sam:{t:"Test 5 km",min:50,q:{k:"test"}},dim:{t:"EF 60'",min:60,long:true},
+  notes:{full2:"Veille du test 5 km : haut du corps seulement.",run2:"2e test : c'est lui qui fixe l'objectif d'allure pour Lyon. Entre ton chrono dans l'onglet Course."}},
+ {s:30,tag:"Volume",km:32.5,lun:{t:"EF 35'",min:35},mer:{t:"EF 45' + 6 lignes droites",min:45,ld:true},sam:{t:"Fractions 6 × 1 km",min:64,q:{k:"frac",n:6,r:2}},dim:{t:"EF 80'",min:80,long:true}},
+ {s:31,tag:"Spécifique HYROX",km:31.5,lun:{t:"EF 35'",min:35},mer:{t:"EF 40' + 6 lignes droites",min:40,ld:true},sam:{t:"Allure course 6 × 1 km",min:62,q:{k:"course",n:6,r:1.5}},dim:{t:"EF 80'",min:80,long:true}},
+ {s:32,tag:"Décharge",km:24.0,lun:{t:"EF 25'",min:25},mer:{t:"EF 30' + 6 lignes droites",min:30,ld:true},sam:{t:"Allure course 4 × 1 km",min:51,q:{k:"course",n:4,r:2}},dim:{t:"EF 60'",min:60,long:true},
+  notes:{box1:"Décharge : on réduit, on ne supprime pas.",box2:"Décharge : on réduit, on ne supprime pas."}},
+ {s:33,tag:"Spécifique HYROX",km:27.5,lun:{t:"EF 35'",min:35},mer:{t:"EF 40' + 6 lignes droites",min:40,ld:true},sam:{t:"Run HYROX 5 × (1 km + station)",min:50,q:{k:"hyrox",n:5}},dim:{t:"EF 75'",min:75,long:true}},
+ {s:34,tag:"Spécifique HYROX",km:32.0,lun:{t:"EF 35'",min:35},mer:{t:"EF 40' + 6 lignes droites",min:40,ld:true},sam:{t:"Allure course 8 × 1 km",min:72,q:{k:"course",n:8,r:1}},dim:{t:"EF 70'",min:70,long:true}},
+ {s:35,tag:"Affûtage",km:23.0,lun:{t:"EF 30'",min:30},mer:{t:"EF 35' + 6 lignes droites",min:35,ld:true},sam:{t:"Run HYROX 4 × (1 km + station)",min:43,q:{k:"hyrox",n:4}},dim:{t:"EF 60'",min:60,long:true}},
+ {s:36,tag:"Affûtage",km:21.0,lun:{t:"EF 25'",min:25},mer:{t:"EF 30' + 6 lignes droites",min:30,ld:true},sam:{t:"Allure course 4 × 1 km",min:51,q:{k:"course",n:4,r:2}},dim:{t:"EF 40'",min:40},
+  notes:{box2:"Dix jours avant la course : RPE 7, pas de max."}},
+ {s:37,tag:"HYROX Lyon",km:7.5,lun:{t:"EF 25' + 6 lignes droites",min:25,ld:true},mer:{t:"Rappel 3 × 1' allure course",min:25,q:{k:"rappel",n:3}},
+  notes:{full1:"Semaine de course : haut du corps léger, RPE 6, pas de jambes.",box1:"Semaine de course : technique et allure, rien à fond.",run1:"Course entre le 12 et le 16/05 selon ton inscription : la veille, repos ou 15' très facile.",box2:"Semaine de course : repos ou mobilité si tu cours à partir du vendredi.",full2:"Semaine de course : coupé.",full3:"Semaine de course : coupé."}}
 ].map((w,i)=>({...w,start:addD("2026-10-12",7*i)}));
 
 /* ================= Programme : semaine type et changements =================
@@ -483,7 +529,7 @@ function keyedDays(w){
  const D=Array.from({length:7},(_,i)=>({date:addD(w.start,i),items:[]}));
  slotsAt(w.start).forEach(s=>{if(s.src&&!w[s.src])return;
   const it={...s,...(s.src?w[s.src]:{}),k:s.k,id:s.id,key:w.start+"|"+s.id};delete it.d;delete it.src;D[s.d].items.push(it)});
- for(const i in (w.notes||{})){const it=D.flatMap(x=>x.items).find(x=>x.id===NOTE_SLOT[i]);if(it)it.note=w.notes[i]}
+ for(const i in (w.notes||{})){const id=/^\d$/.test(i)?NOTE_SLOT[i]:i,it=D.flatMap(x=>x.items).find(x=>x.id===id);if(it)it.note=w.notes[i]}
  D.forEach((d,i)=>{if(!d.items.length)d.items.push({k:"repos",t:i===6?"Repos ou marche":"Repos ou marche libre",key:w.start+"|repos"+i})});
  return D}
 const daysOf=keyedDays;
@@ -566,7 +612,7 @@ function progDiff(slots,base){base=base||SLOTS0;const o=new Map(base.map(s=>[s.i
 function kineCtx(date){if(KCACHE.has(date))return KCACHE.get(date);let r={kine:false,salle:false};const w=weekOf(date);
  if(w){const its=effDays(w).find(x=>x.date===date).items.filter(x=>!x.cancel);r={kine:its.some(x=>x.k==="kine"),salle:its.some(x=>x.k==="muscu")}}
  KCACHE.set(date,r);return r}
-function notifLine(x,niv){let s=titreJour(x,niv);if(x.k==="run")s+=" · "+runShort(x,niv)+(x.hyx?"":`, plafond ${allege(x,niv)?138:142}`);if(x.away&&x.awayFrom&&x.awayFrom!==x.t)s+=` (pas chez toi, au lieu de : ${x.awayFrom})`;if(x.k==="box")s+=" (fixe)";if(x.k==="kine"&&x.h)s+=" · "+x.h;if(x.moved)s+=` · déplacée du ${dm(x.moved)}`;if(x.note)s+=" — "+x.note;return s}
+function notifLine(x,niv){let s=titreJour(x,niv);if(x.k==="run")s+=" · "+runShort(x,niv)+(x.hyx||x.q?"":`, plafond ${allege(x,niv)?138:142}`);if(x.away&&x.awayFrom&&x.awayFrom!==x.t)s+=` (pas chez toi, au lieu de : ${x.awayFrom})`;if(x.k==="box")s+=" (fixe)";if(x.k==="kine"&&x.h)s+=" · "+x.h;if(x.moved)s+=` · déplacée du ${dm(x.moved)}`;if(x.note)s+=" — "+x.note;return s}
 function writeNotif(){if(!("caches" in window))return;const map={};
  WEEKS.forEach(w=>effDays(w).forEach((d,i)=>{const its=d.items.filter(x=>!x.cancel&&x.k!=="repos"),
    niv=d.date===TODAY||d.date===addD(TODAY,1)?conseil(d.date).niv:null; // aujourd'hui, et demain d'après la charge connue ce soir
@@ -574,11 +620,11 @@ function writeNotif(){if(!("caches" in window))return;const map={};
  caches.open("prepa-notif").then(c=>c.put("./notif.json",new Response(JSON.stringify(map),{headers:{"Content-Type":"application/json"}}))).catch(()=>{})}
 const PHASES=[
  {n:"0 bis · Redémarrage",a:"2026-10-12",b:"2026-11-22",v:"6,5 → 10 km/sem",f:"2 runs"},
- {n:"1 · Base aérobie",a:"2026-11-23",b:"2027-01-03",v:"10 → 13 km/sem",f:"3 runs (lundi, mercredi, dimanche), tempo selon la régularité"},
- {n:"2 · Seuil",a:"2027-01-04",b:"2027-02-14",v:"15 → 24 km/sem",f:"3 runs"},
- {n:"3 · Volume",a:"2027-02-15",b:"2027-03-28",v:"24 → 34 km/sem",f:"4 runs"},
- {n:"4 · Spécifique HYROX",a:"2027-03-29",b:"2027-04-25",v:"32 km/sem + compromise runs",f:"4 runs"},
- {n:"5 · Affûtage",a:"2027-04-26",b:"2027-05-31",v:"20 km/sem",f:"3 runs"}
+ {n:"1 · Base aérobie",a:"2026-11-23",b:"2027-01-10",v:"10 → 20 km/sem",f:"3 runs (lundi, mercredi + lignes droites, dimanche long), test 5 km le samedi 09/01"},
+ {n:"2 · Seuil",a:"2027-01-11",b:"2027-02-14",v:"22 → 27 km/sem",f:"4 runs : seuil le samedi, EF + lignes droites le mercredi, EF longue le dimanche"},
+ {n:"3 · Volume",a:"2027-02-15",b:"2027-03-28",v:"29,5 → 33 km/sem",f:"4 runs : seuil ou fractions le samedi, EF longue jusqu'à 80', 2e test 5 km le 20/03"},
+ {n:"4 · Spécifique HYROX",a:"2027-03-29",b:"2027-04-25",v:"≈ 32 km/sem",f:"allure course et run HYROX (1 km + station) le samedi"},
+ {n:"5 · Affûtage",a:"2027-04-26",b:"2027-05-16",v:"23 → 7,5 km/sem",f:"on garde l'allure, on baisse le volume · HYROX Lyon 12–16/05"}
 ];
 
 /* ================= Données ================= */
@@ -830,6 +876,10 @@ function conseilSeance(it,niv,wv){const b=conseilBase(it,niv);
   return b?`${b} ; ${w}`:`${w}, haut du corps normal`}
  return b}
 function conseilBase(it,niv){const legs=["legs","full"].includes(grp(it.salle));
+ if(it.q&&it.k==="run"){const q=it.q;
+  if(niv==="rouge")return q.k==="test"?"reporte le test : EF 30' à la place, un test fatigué ne sert à rien":q.k==="rappel"?"EF 20' seulement":`${q.n>2?"une répétition de moins, ":""}allure +10 s : ${qAllure(qK(q),true)}/km`;
+  if(niv==="orange")return q.k==="test"?"test seulement si tu te sens frais ; sinon EF 30' et test le samedi suivant":q.k==="rappel"?"":"telle que prévue, dans le haut de la fourchette d'allure (la plus lente)";
+  return ""}
  if(it.hyx){if(niv==="rouge")return "3 tours au lieu de 4, effort 6/10";if(niv==="orange")return "4 tours, effort 7/10 max, pas de sprint";return ""}
  if(it.salle==="fullpdc"){if(niv==="rouge")return "une série de moins par exercice, aucune à l'échec";if(niv==="orange")return "RPE 7 max, pas d'échec";return ""}
  if(niv==="rouge"){if(it.k==="box")return "RPE 6 max, sans chercher le score";if(it.k==="run")return it.ld?"garde la durée, FC 130–135, 4 lignes droites à 80 % au lieu de 6":"garde la durée, FC 130–135 seulement";if(legs)return "−20 % sur les charges, aucune série à l'échec";if(it.k==="muscu")return "haut du corps OK, saute la marche inclinée"}
@@ -894,8 +944,62 @@ let FORME=null,SYMPT=false,NOTE_DRAFT="",RESS_MSG="";
    l'indice allure ↔ FC se calcule sur le bloc seulement (outils/indice_ef.py). */
 function lastEF(){const P=((EF&&EF.points)||[]).filter(p=>p.zone==="EF").sort((a,b)=>a.d.localeCompare(b.d));return P[P.length-1]||null}
 function allureAt(ind,fc){const s=Math.round(1e6/(ind*fc));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+/* ===== Séances de qualité (v61, 18/12) : allures tirées du test 5 km (S19, samedi 09/01 ; S29, samedi 20/03), saisi dans
+   l'onglet Course (« prepa-test5k » = {d, s : secondes}) ou recopié par Claude dans data.json (« test5k »). Sans test :
+   5:00/km (5 km en 25:00), cohérent avec ses courses à 5:07/km au HYROX de mai 2026. Seuil = allure 5 km + 20 à 30 s ; fractions 1 km = allure 5 km − 5 à 0 s ; allure course HYROX =
+   allure 5 km + 10 à 20 s (4:30 au HYROX ↔ un 5 km vers 21:15). Jour « Alléger » : une répétition de moins (au-delà de 2),
+   +10 s/km ; test reporté. */
+let T5K=ld("prepa-test5k",null),T5K_SRV=null;
+function test5k(){return T5K&&T5K.s?T5K:T5K_SRV&&T5K_SRV.s?T5K_SRV:null}
+function a5(){const t=test5k();return t?t.s/5:300}
+function mmss(x){x=Math.round(x);return Math.floor(x/60)+":"+String(x%60).padStart(2,"0")}
+function fmtR(r){return r%1?`${Math.floor(r)}'${String(Math.round(r%1*60)).padStart(2,"0")}`:`${r}'`}
+function fmtRMontre(r){return r%1?`${Math.floor(r)} min ${Math.round(r%1*60)} s`:`${r} min`}
+const Q_ALL={seuil:[20,30],frac:[-5,0],course:[10,20]};
+function qAllure(k,lg){const [a,b]=Q_ALL[k]||Q_ALL.course,x=a5()+(lg?10:0);return `${mmss(x+a)}–${mmss(x+b)}`}
+function qK(q){return q.k==="seuil"||q.k==="frac"?q.k:"course"}
+function qN(it,lg){const q=it.q,n=(q&&q.n)||1;return lg&&n>2&&q.k!=="rappel"?n-1:n}
+function qSrc(){const t=test5k();return t?`d'après ton test 5 km du ${dm(t.d)} : ${mmss(t.s)}, soit ${mmss(a5())}/km`:"allure 5 km de 5:00/km par défaut, en attendant ton test du 09/01"}
+function runSub(it,lg){if(it.hyx)return `${lg||it.dech?3:4} × 800 m + une station · effort ${lg?6:7}/10`;
+ if(it.q){const q=it.q,n=qN(it,lg),t=test5k();
+  if(q.k==="seuil")return `${n} × ${q.w}' à ${qAllure("seuil",lg)}/km · récup ${fmtR(q.r)}`;
+  if(q.k==="frac"||q.k==="course")return `${n} × 1 km à ${qAllure(q.k,lg)}/km · récup ${fmtR(q.r)}`;
+  if(q.k==="test")return t?`5 km à fond · dernier test ${mmss(t.s)} le ${dm(t.d)}`:"5 km à fond · ton temps va dans l'onglet Course";
+  if(q.k==="rappel")return `${n} × 1' à ${qAllure("course",false)}/km dans une EF courte`;
+  return `${n} × (1 km à ${qAllure("course",lg)}/km + station)`}
+ return `${it.ld?`${lg?4:6} lignes droites · `:""}${it.ref?"Protocole de référence · ":""}FC ${lg?"130–135":"130–140"}`}
+function qPlan(it,lg){const q=it.q,n=qN(it,lg),src=qSrc(),moins=lg?` Aujourd'hui on allège : ${q.n>2?"une répétition de moins et ":""}+10 s/km, déjà compté.`:"";
+ const wu=["Échauffement","15'","footing facile (FC 130–140), puis 3 accélérations progressives de 15 s."],cd=["Retour au calme","10'","footing très lent, puis marche."],
+  mWu=["Échauffement","Durée 15 min",""],mCd=["Retour au calme","Durée 10 min",""],
+  apres="Je lis l'allure et la FC de chaque répétition sur Strava (tours de la montre). Pas d'indice EF sur cette séance.";
+ if(q.k==="seuil"){const al=qAllure("seuil",lg);
+  return {but:"Seuil : repousser l'allure que tu tiens longtemps. C'est elle qui fait tenir tes 8 × 1 km au HYROX.",
+   etapes:[wu,[`${n} × ${q.w}'`,`${n*q.w}' + récup`,`à ${al}/km (${src}), récupération ${fmtR(q.r)} en footing très lent. Effort 7/10, « confortablement difficile » : tu peux dire quelques mots. Toutes les répétitions à la même allure ; si la dernière s'écroule, tu es parti trop vite.${moins}`],cd],
+   montre:[mWu,[`Répétition × ${n}`,`Travail : Durée ${q.w} min, puis Récupération : Durée ${fmtRMontre(q.r)}`,`cible Allure, plage ${al}`],mCd],
+   titre:`Seuil ${n}x${q.w}' ${al.replace("–","-")}`,apres}}
+ if(q.k==="frac"||q.k==="course"){const al=qAllure(q.k,lg),f=q.k==="frac";
+  return {but:f?"Fractions à ton allure 5 km : de la vitesse en réserve, pour que l'allure HYROX te paraisse facile.":"Allure course HYROX : le rythme de tes 8 × 1 km à Lyon, à répéter jusqu'à ce qu'il soit automatique.",
+   etapes:[wu,[`${n} × 1 km`,`≈ ${Math.round(n*a5()/60)}' + récup`,`à ${al}/km (${src}), récupération ${fmtR(q.r)} ${f?"en footing très lent":"en marchant ou en trottinant, comme dans la Roxzone"}. Le premier pas plus vite que le dernier.${moins}`],cd],
+   montre:[mWu,[`Répétition × ${n}`,`Travail : Distance 1 km, puis Récupération : Durée ${fmtRMontre(q.r)}`,`cible Allure, plage ${al}`],mCd],
+   titre:`${f?"Fractions":"Allure course"} ${n}x1 km ${al.replace("–","-")}`,apres}}
+ if(q.k==="test"){const t=test5k();
+  return {but:"Test 5 km : ta référence. Les allures de seuil, de fractions et de course partent de ce chrono.",
+   etapes:[["Échauffement","15'","footing facile, puis 3 accélérations de 20 s."],["5 km à fond",t?`${mmss(t.s)} la dernière fois`:"chrono",`départ à ${mmss(a5()+10)}/km sur les 2 premiers km, puis tu accélères ; le dernier km à fond. Parcours plat et mesuré (piste ou boucle connue), sans arrêt.`],cd],
+   montre:[mWu,["Travail","Distance 5 km","sans cible"],mCd],
+   titre:"Test 5 km",apres:"Entre ton temps dans l'onglet Course, bloc « Ton test 5 km » : toutes les allures du programme se recalent."}}
+ if(q.k==="rappel"){const al=qAllure("course",false);
+  return {but:"Rappel d'allure de la semaine de course : les jambes vives, sans fatigue.",
+   etapes:[["EF","15'","footing facile, FC 130–140."],[`${n} × 1'`,`${n*2}'`,`à ${al}/km, récupération 1' en trottinant.`],["Retour au calme","5'","très lent."]],
+   montre:[mWu,[`Répétition × ${n}`,"Travail : Durée 1 min, puis Récupération : Durée 1 min",`cible Allure, plage ${al}`],["Retour au calme","Durée 5 min",""]],
+   titre:`Rappel ${n}x1' ${al.replace("–","-")}`,apres:"Rien à forcer : c'est un rappel, pas une séance."}}
+ const al=qAllure("course",lg),st=["20 fentes marchées","15 burpees","20 wall balls (ou 30 squats)","20 fentes marchées + 10 burpees","10 burpees broad jump"].slice(0,n);
+ return {but:"Courir à allure HYROX juste après une station : ta faiblesse au HYROX (courses dans le top 74 % à Lyon en 2026).",
+  etapes:[["Échauffement","10'","footing facile, puis 10 squats, 10 fentes et 5 burpees lents."],[`${n} tours`,`≈ ${n*7}'`,`1 km à ${al}/km, tout de suite la station, puis tu repars. Stations : ${st.map((x,i)=>(i+1)+") "+x).join(" · ")}. Le 1er km pas plus vite que les autres.${moins}`],["Retour au calme","5'","footing très lent, puis marche."]],
+  montre:[["Échauffement","Durée 10 min",""],[`Répétition × ${n}`,"Travail : Distance 1 km, puis Récupération : Ouvert (le temps de la station)",`cible Allure, plage ${al}`],["Retour au calme","Durée 5 min",""]],
+  titre:`Run HYROX ${n}x1 km`,apres:"Garde le type Course sur la montre (pas HIIT) : la séance compte dans tes km de course. Note l'allure de chaque km dans la description."}}
 function runPlan(it,niv){
  const r=lastEF(),leger=niv==="rouge";
+ if(it.q)return qPlan(it,leger);
  if(it.hyx){const t=leger||it.dech?3:4,st=["20 fentes marchées","15 burpees","30 squats","20 fentes marchées + 10 burpees"].slice(0,t);
   return {but:"Remplace la box quand tu n'es pas chez toi : relancer à allure HYROX juste après une station, sans matériel. C'est ta capacité à courir fatigué qu'on travaille.",
    etapes:[["Échauffement","10'","footing facile, puis 10 squats, 10 fentes et 5 burpees lents."],
@@ -921,13 +1025,13 @@ function runPlan(it,niv){
   montre.push([`Répétition × ${n}`,"Travail : Durée 15 s, puis Récupération : Durée 1 min 15","sans cible"],["Retour au calme","Durée 3 min",""])}
  else{etapes.push(["Fin","2–3'","de marche avant d'arrêter la montre."]);montre.push(["Retour au calme","Libre","tu arrêtes après la marche"])}
  const titre=`EF ${T}'${it.ld?` + ${n} LD`:""} ${fc[0]}-${fc[1]}`;
- return {but:(it.long||it.id==="run3"?"Sortie la plus longue de la semaine : endurance de base et solidité des tibias, toujours à FC basse.":"Endurance fondamentale : construire la base aérobie sans accumuler de fatigue.")+(it.ld?" Les lignes droites relancent la foulée sans fatiguer.":""),
+ return {but:(it.long?"Sortie la plus longue de la semaine : endurance de base et solidité des tibias, toujours à FC basse.":"Endurance fondamentale : construire la base aérobie sans accumuler de fatigue.")+(it.ld?" Les lignes droites relancent la foulée sans fatiguer.":""),
   etapes,montre,titre,apres:`Je calcule ton indice sur le bloc EF seulement (échauffement${it.ld?" et lignes droites":""} exclus) : c'est à ça que sert le découpage.`}}
 function runDetailHTML(it,date){
  const niv=date===TODAY?conseil(TODAY).niv:null,p=runPlan(it,niv);
  return `<div class="rundet">
   <p class="small"><strong>But :</strong> ${esc(p.but)}</p>
-  ${niv==="rouge"&&!it.ref?`<p class="small"><strong>Aujourd'hui on allège :</strong> ${it.hyx?"3 tours au lieu de 4, effort 6/10":`plage 130–135${it.ld?" et 4 lignes droites à 80 % au lieu de 6":""}`}, déjà pris en compte ci-dessous.</p>`:""}
+  ${niv==="rouge"&&!it.ref?`<p class="small"><strong>Aujourd'hui on allège :</strong> ${it.q?(it.q.k==="test"?"reporte le test : EF 30' à la place, un test fatigué ne sert à rien.":it.q.k==="rappel"?"EF 20' seulement.":`${it.q.n>2?"une répétition de moins et ":""}+10 s/km, déjà pris en compte ci-dessous.`):`${it.hyx?"3 tours au lieu de 4, effort 6/10":`plage 130–135${it.ld?" et 4 lignes droites à 80 % au lieu de 6":""}`}, déjà pris en compte ci-dessous.`}</p>`:""}
   <ol class="etapes">${p.etapes.map(([t,d,x])=>`<li><b>${esc(t)} · ${esc(d)}</b><span>${esc(x)}</span></li>`).join("")}</ol>
   <details class="montre"><summary>Régler la montre</summary>
    <p class="small">Sur l'iPhone, app <b>Forme</b> › <b>Exercice</b> › <b>Course (plein air)</b> › <b>Personnalisé</b> › <b>+</b>. Nom : <b>${esc(p.titre)}</b></p>
@@ -939,10 +1043,13 @@ function runDetailHTML(it,date){
    ligne du programme, la notification et l'ajustement du jour suivent le détail de runPlan (4 lignes droites, FC 130–135,
    plafond 138 ; run HYROX : 3 tours, effort 6/10) au lieu de répéter le texte du plan (6 lignes droites, FC 130–140). */
 function allege(it,niv){return niv==="rouge"&&it.k==="run"&&!it.ref&&!it.cancel}
-function titreJour(it,niv){return allege(it,niv)&&it.ld?it.t.replace(/\b6 lignes droites/,"4 lignes droites"):it.t}
-function runShort(it,niv){const lg=allege(it,niv);if(it.hyx)return `10' + ${lg||it.dech?3:4} × (800 m allure HYROX + station) + 5'`;if(it.ref)return "10' + 30' à FC 135 ± 3 + 5'";const T=it.min||30;return `5' + ${T-5}' à FC ${lg?"130–135":"130–140"}${it.ld?` + ${lg?4:6} × 15"`:""}`}
+function titreJour(it,niv){const lg=allege(it,niv);if(lg&&it.q&&qN(it,true)!==it.q.n)return it.t.replace(/\d+ ×/,qN(it,true)+" ×");return lg&&it.ld?it.t.replace(/\b6 lignes droites/,"4 lignes droites"):it.t}
+function runShort(it,niv){const lg=allege(it,niv);if(it.hyx)return `10' + ${lg||it.dech?3:4} × (800 m allure HYROX + station) + 5'`;if(it.ref)return "10' + 30' à FC 135 ± 3 + 5'";
+ if(it.q){const q=it.q,n=qN(it,lg);if(q.k==="seuil")return `15' + ${n} × ${q.w}' à ${qAllure("seuil",lg)} (récup ${fmtR(q.r)}) + 10'`;if(q.k==="frac"||q.k==="course")return `15' + ${n} × 1 km à ${qAllure(q.k,lg)} (récup ${fmtR(q.r)}) + 10'`;
+  if(q.k==="test")return "15' + 5 km à fond + 10'";if(q.k==="rappel")return `15' + ${n} × 1' à ${qAllure("course",false)} (récup 1') + 5'`;return `10' + ${n} × (1 km à ${qAllure("course",lg)} + station) + 5'`}
+ const T=it.min||30;return `5' + ${T-5}' à FC ${lg?"130–135":"130–140"}${it.ld?` + ${lg?4:6} × 15"`:""}`}
 function itemDetail(it){
- if(it.k==="run"){if(it.hyx)return "4 × 800 m à allure HYROX, une station au poids du corps après chaque 800 m.";let s=EF_TXT;if(it.km)s+=` ≈ ${fr(it.km)} km.`;if(it.ld)s+=" "+LD_TXT;return s}
+ if(it.k==="run"){if(it.hyx)return "4 × 800 m à allure HYROX, une station au poids du corps après chaque 800 m.";if(it.q)return runShort(it,null)+".";let s=EF_TXT;if(it.km)s+=` ≈ ${fr(it.km)} km.`;if(it.ld)s+=" "+LD_TXT;return s}
  if(it.k==="box")return it.lock?"Verrouillé : on ne coupe jamais les deux box. Pas enregistrée sur Strava : « Saisir le WOD ».":"WOD en plus des deux box : il compte dans ta charge et tes km. Pas enregistré sur Strava : « Saisir le WOD ».";
  if(it.k==="kine")return "Rendez-vous"+(it.h?" à "+it.h:"")+". Lance ta montre pendant la séance pour qu'elle soit relevée sur Strava.";
  if(it.k==="muscu")return (it.sub?it.sub+". ":"")+(it.cut?"Coupe n°"+it.cut+" si la semaine déraille.":"");
@@ -964,7 +1071,7 @@ function itemRow(d,it,isT,s,w){
  const plus=it.k==="box"?new Set(boxActs(d,acts()).plus.map(a=>a.id)):null,mine=a=>matchAct(a,d.date,it)&&!(plus&&plus.has(a.id)); // v56 : une box « en plus » n'est pas comptée deux fois
  const chips=(it.away&&!it.cancel?`<span class="chip moved">Pas chez toi</span>`:"")+(it.moved?`<span class="chip moved">Déplacée du ${dm(it.moved)}</span>`:"")+(it.added?`<span class="chip moved">Ajoutée</span>`:"")+(it.k==="kine"?`<span class="chip lock">RDV</span>`:it.lock?`<span class="chip lock">Fixe</span>`:it.cut?`<span class="chip">Coupe ${it.cut}</span>`:"")+(lg?`<span class="chip leger">Allégée</span>`:"");
  let h=`<div class="it ${it.cancel?"cancel":""}"><div class="txt"><strong>${chips}${esc(titreJour(it,niv))}</strong>
-  ${it.un?`<span class="muted small">Une seule séance par jour : on garde « ${esc(it.un)} »</span>`:it.away&&it.awayFrom&&it.awayFrom!==it.t?`<span class="muted small">au lieu de : ${esc(it.awayFrom)}</span>`:""}${it.mvAuto?`<span class="muted small">Une séance par jour : ${JOURSL[diff(w.start,it.mvDe)]} ${dm(it.mvDe)}, c'est « ${esc(it.mvAuto)} ». Le run passe ici, il n'est pas supprimé.</span>`:it.deux?`<span class="muted small">Aucun jour libre cette semaine : le run reste ce jour-là, avec « ${esc(it.deux)} ».</span>`:""}${it.note&&!it.cancel?`<span class="small">${esc(it.note)}</span>`:""}${it.replaced&&MODS[it.par]?`<span class="muted small">par le ${esc(MODS[it.par].it.t)} du ${JOURSL[diff(w.start,MODS[it.par].date)]} ${dm(MODS[it.par].date)}</span>`:""}${it.k==="kine"&&!it.cancel&&it.h?`<span class="muted small">${esc(it.h)}</span>`:""}${(r=>r?`<span class="small">Remplacée par : ${esc(r.t)}</span>`:"")(remplOf(d.date,it,acts()))}${it.k==="run"&&!it.cancel?`<span class="muted small">${it.hyx?`${lg||it.dech?3:4} × 800 m + une station · effort ${lg?6:7}/10`:`${it.ld?`${lg?4:6} lignes droites · `:""}${it.ref?"Protocole de référence · ":""}FC ${lg?"130–135":"130–140"}`}</span>`:""}${s&&s[0]==="fait"?(re=>re?`<span class="muted small">${acts().filter(mine).some(a=>a.man)?"Effort estimé ~":"Effort relatif "}${re}</span>`:"")(acts().filter(mine).reduce((n,a)=>n+(+a.re||0),0)):""}${it.k==="box"&&s&&s[0]==="fait"?wodTxt(acts().find(mine))+wodRow(acts().find(mine)):""}
+  ${it.un?`<span class="muted small">Une seule séance par jour : on garde « ${esc(it.un)} »</span>`:it.away&&it.awayFrom&&it.awayFrom!==it.t?`<span class="muted small">au lieu de : ${esc(it.awayFrom)}</span>`:""}${it.mvAuto?`<span class="muted small">Une séance par jour : ${JOURSL[diff(w.start,it.mvDe)]} ${dm(it.mvDe)}, c'est « ${esc(it.mvAuto)} ». Le run passe ici, il n'est pas supprimé.</span>`:it.deux?`<span class="muted small">Aucun jour libre cette semaine : le run reste ce jour-là, avec « ${esc(it.deux)} ».</span>`:""}${it.note&&!it.cancel?`<span class="small">${esc(it.note)}</span>`:""}${it.replaced&&MODS[it.par]?`<span class="muted small">par le ${esc(MODS[it.par].it.t)} du ${JOURSL[diff(w.start,MODS[it.par].date)]} ${dm(MODS[it.par].date)}</span>`:""}${it.k==="kine"&&!it.cancel&&it.h?`<span class="muted small">${esc(it.h)}</span>`:""}${(r=>r?`<span class="small">Remplacée par : ${esc(r.t)}</span>`:"")(remplOf(d.date,it,acts()))}${it.k==="run"&&!it.cancel?`<span class="muted small">${esc(runSub(it,lg))}</span>`:""}${s&&s[0]==="fait"?(re=>re?`<span class="muted small">${acts().filter(mine).some(a=>a.man)?"Effort estimé ~":"Effort relatif "}${re}</span>`:"")(acts().filter(mine).reduce((n,a)=>n+(+a.re||0),0)):""}${it.k==="box"&&s&&s[0]==="fait"?wodTxt(acts().find(mine))+wodRow(acts().find(mine)):""}
   <span class="row" style="gap:14px">${it.salle&&!isT&&!it.cancel?`<button class="link" data-salle="${it.salle}">Checklist</button>`:""}${it.k==="run"&&!it.cancel?`<button class="link small-link" data-det="${it.key}">${DET===it.key?"Fermer le détail":"Détail"}</button>`:""}${it.k==="box"&&!it.cancel&&d.date<=TODAY?wodBtn(acts().find(mine),it.key,d.date,it.t):""}${it.k!=="repos"?`<button class="link small-link" data-edit="${it.key}">${EDIT===it.key?"Fermer":"Modifier"}</button>`:""}</span></div>${s?`<span class="st ${s[0]}">${s[1]}</span>`:""}</div>`;
  if(DET===it.key)h+=runDetailHTML(it,d.date);
  if(EDIT===it.key)h+=editPanel(d,it,w);
@@ -1066,7 +1173,7 @@ function renderSemaine(){
  const plan=D.flatMap(d=>d.items).filter(x=>!x.cancel),nb=k=>plan.filter(x=>x.k===k).length;
  h+=`<div class="tiles">
   <div class="tile wide"><span class="eyebrow">Course</span><b>${fr(st.km)}<small> / ${fr(w.km)} km</small></b><div class="meter"><span style="width:${pct}%"></span></div>${st.kmWod>0?`<span class="muted small">dont ${fr(st.kmWod)} km courus en WOD</span>`:""}</div>
-  <div class="tile"><span class="eyebrow">${D.some(d=>d.away)?"Runs":"EF"}</span><b>${st.runs}<small> / ${nb("run")}</small></b><span class="muted small">fixes</span></div>
+  <div class="tile"><span class="eyebrow">${D.some(d=>d.away)||[w.lun,w.mer,w.sam,w.dim].some(x=>x&&x.q)?"Runs":"EF"}</span><b>${st.runs}<small> / ${nb("run")}</small></b><span class="muted small">fixes</span></div>
   <div class="tile"><span class="eyebrow">Box</span><b>${st.box}<small> / ${nb("box")}</small></b><span class="muted small">fixes</span></div>
   ${nb("kine")||st.kine?`<div class="tile"><span class="eyebrow">Kiné</span><b>${st.kine}<small> / ${nb("kine")}</small></b><span class="muted small">RDV</span></div>`:""}
   <div class="tile"><span class="eyebrow">Muscu</span><b>${st.muscu}<small> / ${nb("muscu")}</small></b><span class="muted small">ajustables</span></div></div>`;
@@ -1093,7 +1200,7 @@ function renderSemaine(){
   <div class="row"><button class="btn" id="rsave" ${DB?"":"disabled"}>Enregistrer</button><span class="muted small" id="rmsg">${esc(RESS_MSG||(DB?"":"Enregistrement indisponible dans cette vue"))}</span></div></div>`;
  h+=pushBlock();
  h+=`<div class="block"><h3>Envoyer à mon coach</h3><p class="muted small">Tes séances salle, WOD saisis, ressentis, repas importés, séances déplacées, annulées ou ajoutées des 7 derniers jours et ta semaine type, prêts à coller dans la conversation Claude.</p><div class="row"><button class="btn" id="sendc">Partager mes saisies</button><span class="muted small" id="sendmsg"></span></div></div>`;
- h+=`<p class="small muted" style="text-align:center">Version 60 · 18/12</p>`;
+ h+=`<p class="small muted" style="text-align:center">Version 61 · 18/12</p>`;
  const el=$("#v-semaine");el.innerHTML=h;
  el.querySelectorAll("[data-wk]").forEach(b=>b.onclick=()=>{WI=Math.max(0,Math.min(WEEKS.length-1,WI+ +b.dataset.wk));renderSemaine()});
  el.querySelectorAll("[data-salle]").forEach(b=>b.onclick=()=>{openSalle(b.dataset.salle)});
@@ -1224,7 +1331,7 @@ async function shareCoach(){const t=coachText(),m=$("#sendmsg");
 
 /* ================= Vue Course ================= */
 function volChart(A){
- const start="2026-07-06",end=WEEKS[WEEKS.length-1].start,cw=monday(TODAY);
+ const cw=monday(TODAY),s0=addD(cw,-7*24),e0=addD(cw,7*10),start=s0>"2026-07-06"?s0:"2026-07-06",fin=WEEKS[WEEKS.length-1].start,end=e0<fin?e0:fin; // v61 : 24 semaines passées, 10 à venir
  const data=[];for(let w=start;w<=end;w=addD(w,7)){const e=addD(w,6);const p=WEEKS.find(x=>x.start===w);
   const inW=A.filter(a=>a.d>=w&&a.d<=e),kr=inW.filter(a=>a.k==="run").reduce((s,a)=>s+a.km,0),kw=inW.reduce((s,a)=>s+kmWod(a),0);
   data.push({w,km:kr+kw,kmWod:kw,target:p?p.km:null,s:p?p.s:null,future:w>cw,cur:w===cw})}
@@ -1271,45 +1378,62 @@ function pctPill(st,w){if(!st.started)return `<span class="pill">à venir</span>
 function renderCourse(){
  const A=acts();const S=WEEKS.map(w=>weekStat(w,A));
  const ok=i=>S[i].ended&&S[i].kmRun/WEEKS[i].km>=0.8; // étapes : course pure (EF), pas les WOD
+ const ix=n=>WEEKS.findIndex(w=>w.s===n),etape=(a,b)=>{const L=[];for(let n=a;n<=b;n++)L.push(ix(n));const z=S[L[L.length-1]];return z&&z.ended?(L.every(ok)?"ok":"ko"):null};
  const cond=[
-  ["S7 et S8 à 80 % ou plus en course pure","Lignes droites en S9 (déjà au programme)",S[1].ended?(ok(0)&&ok(1)?"ok":"ko"):null],
-  ["S7 → S10 à 80 % ou plus en course pure","3e run le lundi (25') dès S12, 1er tempo en S13 le 23/11",S[3].ended?([0,1,2,3].every(ok)?"ok":"ko"):null],
-  ["S13 → S15 à 80 % ou plus en course pure","1er tempo dans l'EF du mercredi en S17",S[8]&&S[8].ended?([6,7,8].every(ok)?"ok":"ko"):null],
+  ["S7 et S8 à 80 % ou plus en course pure","Lignes droites en S9 (déjà au programme)",etape(7,8)],
+  ["S7 → S10 à 80 % ou plus en course pure","3e run le lundi (25') dès S12, 1er tempo en S13 le 23/11",etape(7,10)],
+  ["S13 → S15 à 80 % ou plus en course pure","1er tempo dans l'EF du mercredi en S17",etape(13,15)],
+  ["S17 et S18 à 80 % ou plus en course pure","Seuil le samedi dès S20, après le test 5 km du 09/01. Sinon on en reparle : le seuil peut attendre deux semaines",etape(17,18)],
+  ["S20 → S23 à 80 % ou plus en course pure","Phase volume (S25 → S30), EF longue jusqu'à 80'. Sinon on garde les volumes de S23",etape(20,23)],
+  ["S25 → S29 à 80 % ou plus en course pure","Allure course et run HYROX en avril (phase 4). Sinon seuil le samedi jusqu'à l'affûtage",etape(25,29)],
+  ["Test 5 km du 20/03 (S29)","Il fixe l'objectif d'allure pour Lyon : 4:30/km au HYROX demande un 5 km vers 21:15",null],
   ["Une semaine sous 50 %","On ne baisse pas l'objectif suivant : on répète la semaine",null],
   ["Deux semaines de suite sous 50 %","Retour à 1 seul run et réécriture du format",null],
   ["Douleur tibiale qui persiste après l'échauffement","Stop course, vélo ou rameur, et on en reparle",null]];
- let h=`<div><span class="eyebrow">Course à pied</span><h1>Reconstruire la base</h1></div><div>${srcHTML()}</div>
+ const phNow=PHASES.find(p=>TODAY>=p.a&&TODAY<=p.b),t5=test5k(),e=lastEF();
+ let phPrec=null;
+ const rows=WEEKS.map((w,i)=>{const p=PHASES.find(x=>w.start>=x.a&&w.start<=x.b),sep=p&&p!==phPrec?`<tr class="phr"><td colspan="5">${esc(p.n)}</td></tr>`:"";if(p)phPrec=p;
+  const cell=L=>L.filter(x=>x[1]).map(([j,x])=>`<span class="muted small">${j}</span> ${x.q?`<strong>${esc(x.t)}</strong>`:esc(x.t)}`).join("<br>")||"—";
+  return sep+`<tr class="${TODAY>=w.start&&TODAY<=addD(w.start,6)?"cur":""}"><td><strong>S${w.s}</strong><br><span class="muted small num">${dm(w.start)}</span>${w.tag?`<br><span class="muted small">${esc(w.tag)}</span>`:""}</td><td>${cell([["lun.",w.lun],["mer.",w.mer]])}</td><td>${cell([["sam.",w.sam],["dim.",w.dim]])}</td><td class="r">${fr(w.km)}</td><td class="r">${S[i].started?fr(S[i].km)+"<br>":""}${pctPill(S[i],w)}</td></tr>`}).join("");
+ let h=`<div><span class="eyebrow">Course à pied</span><h1>${esc(phNow?phNow.n.replace(/^[^·]*·\s*/,""):"Programme")}</h1></div><div>${srcHTML()}</div>
  <div class="block"><h2>Volume hebdo</h2><p class="muted small">Km des sorties course sur Strava + km courus dans les WOD de box (lus dans la description de la séance sur Strava, corrigeables dans l'onglet Semaine). Les étapes de progression se jugent sur la course pure.</p>${volChart(A)}</div>
- <div class="block"><h2>Programme S7 → S${WEEKS[WEEKS.length-1].s}</h2><div class="tablewrap"><table><thead><tr><th>Sem.</th><th>En semaine</th><th>Week-end</th><th class="r">Cible</th><th class="r">Fait</th></tr></thead><tbody>
- ${WEEKS.map((w,i)=>`<tr class="${TODAY>=w.start&&TODAY<=addD(w.start,6)?"cur":""}"><td><strong>S${w.s}</strong><br><span class="muted small num">${dm(w.start)}</span></td><td>${w.lun?`<span class='muted small'>lun.</span> ${esc(w.lun.t)}<br><span class='muted small'>mer.</span> `:""}${esc(w.mer.t)}</td><td>${esc((w.sam||w.dim).t)}${w.sam?" <span class='muted small'>(sam.)</span>":""}</td><td class="r">${fr(w.km)}</td><td class="r">${S[i].started?fr(S[i].km)+"<br>":""}${pctPill(S[i],w)}</td></tr>`).join("")}
- </tbody></table></div><p class="small muted">S7 → S12 : 47,5 km prévus, 7 runs faits sur 12. Depuis le 23/11 : 3 runs (lundi court, mercredi après la Pull avec lignes droites, dimanche long), un premier tempo en S17 seulement si la régularité suit (étapes ci-dessous).</p></div>
- <div class="block"><h2>Allure ↔ FC</h2><p class="muted small">Indice d'efficacité = vitesse (m/s) ÷ FC × 1000, calculé sur le bloc principal. Plus haut = mieux.</p>${efChart()}
-  <p class="small muted">Découplage sur les sorties de 45' et plus : 8,5 % le 02/09, 15 % le 21/09. Cible sous 5 %, à reprendre en S12.</p></div>
+ <div class="block"><h2>Programme S7 → S${WEEKS[WEEKS.length-1].s}</h2><div class="tablewrap"><table class="prog"><thead><tr><th>Sem.</th><th>En semaine</th><th>Week-end</th><th class="r">Cible</th><th class="r">Fait</th></tr></thead><tbody>
+ ${rows}
+ </tbody></table></div><p class="small muted">S7 → S16 : le programme d'origine, gardé tel quel avec ce que tu as fait. S17 → S37 (écrit le 18/12) : jusqu'à HYROX Lyon, 12–16/05. Dès S19, la séance de qualité (en gras) est le samedi, pas entre les deux box ; ses allures viennent de ton test 5 km.</p></div>
+ <div class="block"><h2>Allure ↔ FC</h2><p class="muted small">Indice d'efficacité = vitesse (m/s) ÷ FC × 1000, calculé sur le bloc principal des EF. Plus haut = mieux. Les séances de qualité n'y entrent pas.</p>${efChart()}
+  <p class="small muted">Découplage : cible sous 5 % sur les sorties de 45' et plus (2,0 % le 28/11 sur 25').</p></div>
  <div class="block"><h2>Quand le programme évolue</h2><div class="stack" style="gap:10px">${cond.map(c=>`<div class="it"><div class="txt"><strong>${esc(c[0])}</strong><span class="muted small">${esc(c[1])}</span></div>${c[2]==="ok"?`<span class="pill ok">✓ rempli</span>`:c[2]==="ko"?`<span class="pill ko">✕ non rempli</span>`:""}</div>`).join("")}</div></div>
+ <div class="block t5"><h2>Ton test 5 km</h2>
+  <p class="small">${t5?`Dernier test : <strong>${mmss(t5.s)}</strong> le ${dm(t5.d)}, soit ${mmss(a5())}/km.`:"Pas encore fait : en attendant, les allures partent de 5:00/km (5 km en 25:00, d'après tes courses à 5:07 au HYROX de mai)."} Tests prévus le samedi 09/01 (S19) et le samedi 20/03 (S29).</p>
+  <div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end"><label class="small">Temps (min:s)<input id="t5-t" type="text" inputmode="numeric" placeholder="25:30" autocomplete="off"></label><label class="small">Date<input id="t5-d" type="date" value="${TODAY}"></label><button type="button" class="btn" data-t5="1">Enregistrer</button>${T5K?`<button type="button" class="chipbtn" data-t5del="1">Effacer</button>`:""}</div>
+  <p class="small muted" id="t5-msg" aria-live="polite"></p></div>
  <div class="block"><h2>Zones</h2><div class="tablewrap"><table><thead><tr><th>Zone</th><th>FC</th><th>Allure</th></tr></thead><tbody>
-  <tr><td>Récup active</td><td class="num">&lt; 130</td><td class="num">8:15–8:40</td></tr>
-  <tr class="cur"><td><strong>EF</strong></td><td class="num"><strong>130–140</strong>, plafond 142</td><td class="num">8:00–8:30 à la reprise</td></tr>
-  <tr><td>Endurance active</td><td class="num">142–150</td><td class="num">7:00–7:25</td></tr>
-  <tr><td>Tempo</td><td class="num">150–160</td><td class="num">6:45–7:00 · pas avant S13</td></tr>
-  <tr><td>Seuil</td><td class="num">160–170</td><td class="num">6:25–6:45 (estimé)</td></tr>
-  <tr><td>HYROX</td><td class="num">167</td><td class="num">6:38 en course · 5:19 sur 800 m en WOD</td></tr>
- </tbody></table></div><p class="small muted">Zone EF à recaler après la référence du 24/10. FC max 190, FC repos 52.</p></div>`;
- const el=$("#v-course");el.innerHTML=h;bindTips(el);bindApprove(el)}
+  <tr><td>Récup active</td><td class="num">&lt; 130</td><td>plus lent que l'EF</td></tr>
+  <tr class="cur"><td><strong>EF</strong></td><td class="num"><strong>130–140</strong>, plafond 142</td><td class="num">${e?`${allureAt(e.ind,140)}–${allureAt(e.ind,130)} <span class="muted small">(indice du ${dm(e.d)})</span>`:"7:00–7:40"}</td></tr>
+  <tr><td>Seuil</td><td class="num">~160–172</td><td class="num">${qAllure("seuil")}</td></tr>
+  <tr><td>Allure course HYROX</td><td class="num">—</td><td class="num">${qAllure("course")}</td></tr>
+  <tr><td>Fractions 1 km</td><td class="num">—</td><td class="num">${qAllure("frac")}</td></tr>
+ </tbody></table></div><p class="small muted">Seuil, allure course et fractions : ${t5?`d'après ton test 5 km du ${dm(t5.d)} (${mmss(t5.s)})`:"5:00/km par défaut, en attendant ton test du 09/01"}. 4:30/km en course HYROX demande un 5 km vers 21:15. FC max 190, FC repos 52.</p></div>`;
+ const el=$("#v-course");el.innerHTML=h;bindTips(el);bindApprove(el);
+ const bt=el.querySelector("[data-t5]");if(bt)bt.onclick=()=>{const v=($("#t5-t").value||"").trim(),m=v.match(/^(\d{1,2})\s*[:'’,.h ]\s*(\d{1,2})$/)||v.match(/^(\d{2})(\d{2})$/),d=$("#t5-d").value||TODAY,x=m?(+m[1])*60+(+m[2]):NaN;
+  if(!m||+m[2]>59||x<15*60||x>45*60){$("#t5-msg").textContent="Écris le temps en minutes:secondes, par exemple 25:30 (entre 15 et 45 minutes).";return}
+  T5K={d,s:x};sv("prepa-test5k",T5K);renderAll();writeNotif();const g=$("#t5-msg");if(g)g.textContent=`Enregistré : ${mmss(x)}, soit ${mmss(x/5)}/km. Les allures du programme sont recalées.`};
+ const bd=el.querySelector("[data-t5del]");if(bd)bd.onclick=()=>{T5K=null;try{localStorage.removeItem("prepa-test5k")}catch(e){}renderAll();writeNotif()}}
 
 /* ================= Vue Objectif ================= */
 function renderObjectif(){
- const toDec=diff(TODAY,"2026-12-01"),toLyon=diff(TODAY,"2027-05-01");
+ const toLyon=diff(TODAY,"2027-05-12"),t5=test5k();
  const ph=PHASES.map(p=>{const c=TODAY>p.b?"past":TODAY>=p.a?"now":"";return `<div class="phase ${c}"><span class="dot"></span><div><strong>${esc(p.n)}</strong> <span class="muted small num">${dm(p.a)} → ${dm(p.b)}</span><br><span class="small">${esc(p.v)} · ${esc(p.f)}</span></div></div>`}).join("");
  const LIM=[["Sled push",13.6],["Sled pull",23.9],["SkiErg",37.6],["Burpee BJ",39.6],["Runs",74.2,true]];
  const box=((BOX&&BOX.items)||[]).slice().sort((a,b)=>b.d.localeCompare(a.d));
- let h=`<div class="hero"><span class="eyebrow">HYROX Lyon · mai 2027</span><h1>Objectif sous 1h10, à requalifier</h1>
-  <p>Point de départ : 1h27'49 en Doubles Mixte le 29/08.</p>
-  <div class="big"><div><b>${toDec>0?toDec:0} j</b><small>avant la décision du 1er décembre</small></div><div><b>~${Math.max(0,Math.round(toLyon/30.4))} mois</b><small>avant Lyon</small></div></div></div>
- <div class="alert warn"><strong>Inscription et catégorie pour Lyon : pas encore confirmées</strong><p class="small">Relancé 5 fois depuis le 21/09. Les places partent.</p></div>
- <div class="block"><h2>Le point de décision du 1er décembre</h2>
-  <p>Sous 1h10, il faut courir les 8 km autour de 4:45–5:15/km en état de fatigue. Ça demande 35–45 km/semaine en phase 2-3, donc 4 runs par semaine dès janvier.</p>
-  <div class="stack" style="gap:8px"><div class="it"><div class="txt"><strong>2 runs/semaine tenus depuis 7 semaines</strong><span class="muted small">3 runs en décembre, 4 en mars. 1h10 reste discutable.</span></div><span class="pill ok">Plan A</span></div>
-  <div class="it"><div class="txt"><strong>Sinon</strong><span class="muted small">On recale sur un objectif honnête autour de 1h20, soit 8 minutes de mieux.</span></div><span class="pill mid">Plan B</span></div></div></div>
+ let h=`<div class="hero"><span class="eyebrow">HYROX Lyon · 12–16 mai 2027 · Eurexpo</span><h1>Objectif sous 1h10, courses visées à 4:30</h1>
+  <p>Point de départ : 1h15 en mai 2026, courses à 5:07/km ; 1h27'49 en Doubles Mixte le 29/08.</p>
+  <div class="big"><div><b>${Math.max(0,Math.ceil(toLyon/7))} sem.</b><small>avant Lyon</small></div><div><b>${t5?mmss(t5.s):"09/01"}</b><small>${t5?"test 5 km du "+dm(t5.d):"test 5 km (S19)"}</small></div></div></div>
+ <div class="alert warn"><strong>Inscription pour Lyon : à vérifier</strong><p class="small">Pas confirmée dans le suivi. Roxradar (suivi des billets) annonçait la course complète le 26/11 : vérifie ton inscription et ta catégorie sur hyrox.com.</p></div>
+ <div class="block"><h2>L'allure visée : 4:30/km</h2>
+  <p>En mai 2026, tes courses étaient à 5:07/km : 4:30, c'est 37 s de mieux par km. Au HYROX, l'allure de course se tient 10 à 20 s au-dessus de l'allure 5 km. 4:30 demande donc un 5 km frais vers 21:15, soit 4:15/km.</p>
+  <div class="tablewrap"><table><thead><tr><th>Test 5 km</th><th>Allure 5 km</th><th>Allure HYROX</th></tr></thead><tbody>${[1275,1350,1440,1530,1620].map(x=>`<tr${t5&&Math.abs(t5.s-x)<45?' class="cur"':""}><td class="num">${mmss(x)}</td><td class="num">${mmss(x/5)}</td><td class="num">${mmss(x/5+10)}–${mmss(x/5+20)}</td></tr>`).join("")}</tbody></table></div>
+  <p class="small">${t5?`Ton test du ${dm(t5.d)} : ${mmss(t5.s)} → allure course ${qAllure("course")}/km.`:"Ton repère : le test 5 km du samedi 09/01."} Le 2e test, le 20/03, fixe l'objectif honnête pour Lyon.</p></div>
  <div class="block"><h2>Macro-cycle</h2><p class="muted small">Chaque passage de phase demande la précédente réalisée à plus de 80 %, pas le calendrier.</p><div class="phases">${ph}</div></div>
  <div class="block"><h2>Facteur limitant</h2><p class="muted small">Classement Lyon mai 2026, top % par station (plus court = mieux).</p>
   <div class="stack" style="gap:8px">${LIM.map(([n,v,l])=>`<div class="hbar ${l?"lim":""}"><span>${n}</span><div class="track"><span style="width:${v}%"></span></div><span class="num r" style="text-align:right">top ${fr(v)} %</span></div>`).join("")}</div>
@@ -2156,7 +2280,7 @@ function renderAll(){renderSemaine();renderCourse();renderRepas();renderObjectif
 $("#v-repas").addEventListener("click",repasClick);
 function bindApprove(){}
 show(VIEW);renderSalle();renderAll();
-fetch("data.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{SNAP=d.strava||null;EF=d.ef||null;BOX=d.box||null;COACH=d.coach||null;MAJ=d.maj||null;PROG_SRV=Array.isArray(d.programme)?d.programme:[];BOXKM_SRV=d.boxkm||{};REMPL=d.remplace||{};ABS_SRV=Array.isArray(d.absences)?d.absences:[];KCACHE.clear();renderAll()}).catch(()=>renderAll());
+fetch("data.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{SNAP=d.strava||null;EF=d.ef||null;T5K_SRV=d.test5k&&d.test5k.s?d.test5k:null;BOX=d.box||null;COACH=d.coach||null;MAJ=d.maj||null;PROG_SRV=Array.isArray(d.programme)?d.programme:[];BOXKM_SRV=d.boxkm||{};REMPL=d.remplace||{};ABS_SRV=Array.isArray(d.absences)?d.absences:[];KCACHE.clear();renderAll()}).catch(()=>renderAll());
 if("serviceWorker" in navigator){let reloaded=false;const had=!!navigator.serviceWorker.controller;
  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had&&!reloaded){reloaded=true;location.reload()}});
  addEventListener("load",()=>navigator.serviceWorker.register("sw.js").then(r=>r.update()).catch(()=>{}))}
