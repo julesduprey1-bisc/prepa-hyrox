@@ -1,7 +1,7 @@
 {
- "maj": "2026-12-18T18:37",
+ "maj": "2026-12-18T19:37",
  "strava": {
-  "maj": "2026-12-18T18:37",
+  "maj": "2026-12-18T19:37",
   "source": "Strava list_activities, du 01/07 au 12/10/2026",
   "items": [
    {
@@ -81,7 +81,7 @@
     "re": 30,
     "s": null,
     "wod": {
-     "t": "30 thrusters · 9 squats · ergs : machines",
+     "t": "30 thrusters · 30 handstand push-ups · 9 squats · ergs : machines",
      "j": 1,
      "jt": "30 thrusters, 9 squats"
     }
@@ -108,7 +108,7 @@
     "re": 78,
     "s": null,
     "wod": {
-     "t": "24 fentes · 36 squats · ergs : vélo, Echo Bike",
+     "t": "AMRAP, par tour : 24 fentes · 36 squats · ergs : vélo, Echo Bike",
      "j": 1,
      "jt": "24 fentes, 36 squats"
     }
@@ -185,8 +185,9 @@
     "re": 41,
     "s": null,
     "wod": {
-     "t": "navettes · tractions · 40 burpees · ergs : rameur, SkiErg",
-     "j": 0
+     "t": "navettes · tractions · 40 burpees · 50 cleans · ergs : rameur, SkiErg",
+     "j": 1,
+     "jt": "50 cleans"
     }
    },
    {
