@@ -1,19 +1,41 @@
 {
- "maj": "2026-12-19T13:37",
+ "maj": "2026-12-19T14:37",
  "strava": {
-  "maj": "2026-12-19T13:37",
+  "maj": "2026-12-19T14:37",
   "source": "Strava list_activities, du 01/07 au 12/10/2026",
   "items": [
    {
     "id": "21397126970",
     "n": "HIIT le matin",
-    "t": "HighIntensityIntervalTraining",
+    "t": "Crossfit",
     "d": "2026-12-19",
     "h": "10:41",
     "km": 0.0,
     "min": 55.5,
     "re": 65,
-    "s": null
+    "s": null,
+    "wod": {
+     "l": [
+      "AMRAP 12’ — WOD C",
+      "8 Burpees to Plate synchro",
+      "24 Squat Jumps to Plate synchro",
+      "8 Burpees to Plate synchro",
+      "Score : 308 reps (4 rounds + 52 reps) — 2e",
+      "REST 5’",
+      "AMRAP 12’ — WOD A",
+      "Max Cal Row",
+      "Max Cal Ski",
+      "Max Cal Echo Bike",
+      "Score : 635 cal — 1er",
+      "REST 5’",
+      "AMRAP 12’ — WOD B",
+      "120 Wall Balls synchro 3",
+      "Then max Burpee Double Box Overs synchro 3",
+      "Score : 55 reps — 5e"
+     ],
+     "j": 2,
+     "jt": "squats, wall balls"
+    }
    },
    {
     "id": "21379420830",
