@@ -390,10 +390,12 @@ function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 /* ================= Programme S7 → S12 (fixé le 12/10/2026), S13 → S16 (23/11/2026, d'après la régularité réelle),
    S17 → S37 (18/12/2026, jusqu'à HYROX Lyon, 12–16/05/2027) ================= */
 /* EF = zone 2 de la montre (v62, 20/12 — Jules : « normalement EF est Z2, fais la mesure la plus simple pour caler mes runs EF »).
-   Réglage de la montre : FC max 190 (188 relevé 3 fois : 29/08, 22/10, 27/10), zone 2 à 68 % (129), zone 3 à 75 % (143) ;
-   zones 4 et 5 à régler après le test 5 km. Zone 2 = 129–142 = EF 130–140 avec son plafond 142. */
+   Zone 2 = 129–142 = EF 130–140 avec son plafond 142 ; FC max 190 (188 relevé 3 fois : 29/08, 22/10, 27/10).
+   v63 (20/12) : l'écran de zones envoyé par Jules était celui de HealthFit (FC max 190, zone 2 à 68 %, zone 3 à 75 %), qui
+   ne règle que les stats de HealthFit. Montre : alerte FC en plage personnalisée 129–142 dans la séance (marche quelles que
+   soient les zones de la montre) ; zones de la montre en manuel dans l'app Watch si Jules veut voir « Zone 2 ». */
 const EF_TXT="Zone 2 de la montre : FC 129–142 (plafond 142 compris). Allure libre : ~7:00–7:40/km en décembre, elle suit ta forme.";
-const MONTRE_ZONES="FC max 190 · zone 2 à 68 % (129) · zone 3 à 75 % (143) · zones 1, 4 et 5 inchangées";
+const MONTRE_ZONES="dans la séance, alerte Fréquence cardiaque en plage personnalisée 129–142 ; pour voir « Zone 2 » sur la montre : app Watch › Exercice › Zones de fréquence cardiaque › Manuel, zone 2 = 129–142 ; HealthFit (ses stats seulement) : FC max 190, zone 2 à 68 %, zone 3 à 75 %";
 const LD_TXT="En fin d'EF : 6 × 15 s rapides, récupération complète en marchant.";
 const REF_PROTO=["10' d'échauffement progressif","30' continues, FC tenue à 135 ± 3, sans regarder l'allure","Terrain plat, pas de vent","Attendu après 21 jours d'arrêt : indice entre 14,5 et 15,2 (16,20 le 09/09). C'est mécanique, pas une régression."];
 const WEEKS=[
@@ -1022,7 +1024,7 @@ function runPlan(it,niv){
  const rep=r?` Allure attendue ≈ ${allureAt(r.ind,fc[1])}–${allureAt(r.ind,fc[0])}/km, d'après ton indice du ${dm(r.d)} (${fr(r.ind,2)}) ; fatigue, chaleur ou vent la ralentissent, c'est normal.`:"";
  const etapes=[["Échauffement","5'","très facile, plus lent que ton allure EF : laisse la FC monter doucement (sous 130, c'est normal)."],
   ["Bloc EF",main+"'",leger?`bas de la zone 2 : FC 130–135, plafond 138. Au-dessus de 135 : ralentis ; au-dessus de 138 : 30 s de marche, puis repars. Pas courts et légers, tu dois pouvoir parler en phrases.${rep}`:`reste en zone 2 (FC 129–142). La montre passe en zone 3 : ralentis ; si ça ne redescend pas, 30 s de marche, puis repars. Pas courts et légers, tu dois pouvoir parler en phrases.${rep}`]];
- const montre=[["Échauffement","Durée 5 min",""],["Travail",`Durée ${main} min`,leger?"alerte Fréquence cardiaque, plage personnalisée 130–135":"alerte Fréquence cardiaque : Zone 2 (zones réglées une fois : "+MONTRE_ZONES+")"]];
+ const montre=[["Échauffement","Durée 5 min",""],["Travail",`Durée ${main} min`,leger?"alerte Fréquence cardiaque, plage personnalisée 130–135":"alerte Fréquence cardiaque, plage personnalisée 129–142 (= ta zone 2)"]];
  if(it.ld){
   etapes.push(["Lignes droites",`${n} × 15"`,`accélération progressive sur 15 s jusqu'à ~${leger?80:85} % de ta vitesse max (vite mais relâché, jamais un sprint), puis 1'15 de marche. Sur du plat, terrain souple si possible ; une douleur au tibia ou au genou, tu arrêtes.`]);
   etapes.push(["Retour au calme","3'","footing très lent."]);
@@ -1204,7 +1206,7 @@ function renderSemaine(){
   <div class="row"><button class="btn" id="rsave" ${DB?"":"disabled"}>Enregistrer</button><span class="muted small" id="rmsg">${esc(RESS_MSG||(DB?"":"Enregistrement indisponible dans cette vue"))}</span></div></div>`;
  h+=pushBlock();
  h+=`<div class="block"><h3>Envoyer à mon coach</h3><p class="muted small">Tes séances salle, WOD saisis, ressentis, repas importés, séances déplacées, annulées ou ajoutées des 7 derniers jours et ta semaine type, prêts à coller dans la conversation Claude.</p><div class="row"><button class="btn" id="sendc">Partager mes saisies</button><span class="muted small" id="sendmsg"></span></div></div>`;
- h+=`<p class="small muted" style="text-align:center">Version 62 · 20/12</p>`;
+ h+=`<p class="small muted" style="text-align:center">Version 63 · 20/12</p>`;
  const el=$("#v-semaine");el.innerHTML=h;
  el.querySelectorAll("[data-wk]").forEach(b=>b.onclick=()=>{WI=Math.max(0,Math.min(WEEKS.length-1,WI+ +b.dataset.wk));renderSemaine()});
  el.querySelectorAll("[data-salle]").forEach(b=>b.onclick=()=>{openSalle(b.dataset.salle)});
@@ -1418,7 +1420,7 @@ function renderCourse(){
   <tr><td>Allure course HYROX</td><td class="num">—</td><td class="num">${qAllure("course")}</td></tr>
   <tr><td>Fractions 1 km</td><td class="num">—</td><td class="num">${qAllure("frac")}</td></tr>
  </tbody></table></div><p class="small muted">Seuil, allure course et fractions : ${t5?`d'après ton test 5 km du ${dm(t5.d)} (${mmss(t5.s)})`:"5:00/km par défaut, en attendant ton test du 09/01"}. 4:30/km en course HYROX demande un 5 km vers 21:15. FC max 190, FC repos 52.</p>
-  <p class="small"><strong>Réglage de la montre</strong> : ${MONTRE_ZONES}. En EF, alerte Fréquence cardiaque : Zone 2 ; en zone 3, tu ralentis.</p></div>`;
+  <p class="small"><strong>Réglage de la montre</strong> : ${MONTRE_ZONES}. Au-dessus de 142, tu ralentis.</p></div>`;
  const el=$("#v-course");el.innerHTML=h;bindTips(el);bindApprove(el);
  const bt=el.querySelector("[data-t5]");if(bt)bt.onclick=()=>{const v=($("#t5-t").value||"").trim(),m=v.match(/^(\d{1,2})\s*[:'’,.h ]\s*(\d{1,2})$/)||v.match(/^(\d{2})(\d{2})$/),d=$("#t5-d").value||TODAY,x=m?(+m[1])*60+(+m[2]):NaN;
   if(!m||+m[2]>59||x<15*60||x>45*60){$("#t5-msg").textContent="Écris le temps en minutes:secondes, par exemple 25:30 (entre 15 et 45 minutes).";return}
