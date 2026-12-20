@@ -1,7 +1,7 @@
 {
- "maj": "2026-12-20T20:37",
+ "maj": "2026-12-20T21:37",
  "strava": {
-  "maj": "2026-12-20T20:37",
+  "maj": "2026-12-20T21:37",
   "source": "Strava list_activities, du 01/07 au 12/10/2026",
   "items": [
    {
@@ -2371,6 +2371,15 @@
     "allure": "6:53",
     "fc": 145.4,
     "ind": 16.66,
+    "zone": "endurance active",
+    "note": "bloc principal 25'"
+   },
+   {
+    "id": "21408601632",
+    "d": "2026-12-20",
+    "allure": "6:52",
+    "fc": 146.1,
+    "ind": 16.6,
     "zone": "endurance active",
     "note": "bloc principal 25'"
    }
