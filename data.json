@@ -1,34 +1,33 @@
 {
- "maj": "2026-12-21T18:37",
+ "maj": "2026-12-21T19:37",
  "strava": {
-  "maj": "2026-12-21T18:37",
+  "maj": "2026-12-21T19:37",
   "source": "Strava list_activities, du 01/07 au 12/10/2026",
   "items": [
    {
-    "id": "21422324269",
-    "n": "WOD Crossfit",
+    "id": "21422946190",
+    "n": "WOD Crossfit — Snatch + For Time",
     "t": "Crossfit",
     "d": "2026-12-21",
-    "h": "17:28",
+    "h": "17:30",
     "km": 0.0,
-    "min": 13.8,
-    "re": 3,
+    "min": 30.0,
+    "re": 58,
     "s": null,
     "wod": {
      "l": [
       "A — Snatch",
-      "Every 1’30 × 8 sets",
+      "Every 1'30 × 8 sets",
       "1 Snatch Pull",
       "1 Hang Power Snatch",
-      "Charges :",
       "Sets 1 à 4 : 30 kg",
       "Sets 5 à 8 : 40 kg",
       "B — For Time",
-      "1’ ON / 30” OFF × 10",
+      "1' ON / 30\" OFF × 10",
       "800/1 000 m Row / SkiErg",
       "30 Toes-to-Bar",
       "30 Chest-to-Bar",
-      "30 Hang Power Snatch (30/40 kg)"
+      "30 Hang Power Snatch 40 kg"
      ],
      "j": 0
     }
