@@ -1,9 +1,20 @@
 {
- "maj": "2026-12-22T11:37",
+ "maj": "2026-12-22T12:37",
  "strava": {
-  "maj": "2026-12-22T11:37",
+  "maj": "2026-12-22T12:37",
   "source": "Strava list_activities, du 01/07 au 12/10/2026",
   "items": [
+   {
+    "id": "21429918150",
+    "n": "Entraînement aux poids le matin",
+    "t": "WeightTraining",
+    "d": "2026-12-22",
+    "h": "10:41",
+    "km": 0.0,
+    "min": 77.0,
+    "re": 8,
+    "s": null
+   },
    {
     "id": "21422946190",
     "n": "WOD Crossfit — Snatch + For Time",
