@@ -1,19 +1,30 @@
 {
- "maj": "2026-12-22T22:37",
+ "maj": "2026-12-22T23:37",
  "strava": {
-  "maj": "2026-12-22T22:37",
+  "maj": "2026-12-22T23:37",
   "source": "Strava list_activities, du 01/07 au 12/10/2026",
   "items": [
    {
     "id": "21434863998",
     "n": "HIIT en soirée",
-    "t": "HighIntensityIntervalTraining",
+    "t": "HybridRacing",
     "d": "2026-12-22",
     "h": "18:30",
     "km": 0.0,
     "min": 34.9,
     "re": 54,
-    "s": null
+    "s": null,
+    "wod": {
+     "l": [
+      "Every 10’ × 3 — 30 min",
+      "1 000 m Row / Ski et 2 000 m Bike",
+      "30 Box Jump Overs",
+      "30 Goblet Squats",
+      "30 Burpees"
+     ],
+     "j": 2,
+     "jt": "box jumps, squats"
+    }
    },
    {
     "id": "21429918150",
