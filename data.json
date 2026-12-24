@@ -1,9 +1,20 @@
 {
- "maj": "2026-12-24T17:37",
+ "maj": "2026-12-24T18:37",
  "strava": {
-  "maj": "2026-12-24T17:37",
+  "maj": "2026-12-24T18:37",
   "source": "Strava list_activities, du 01/07 au 12/10/2026",
   "items": [
+   {
+    "id": "21457275614",
+    "n": "WU 5’ @130 BPM / EF 45’ @145 BPM MAX",
+    "t": "Run",
+    "d": "2026-12-24",
+    "h": "16:47",
+    "km": 9.1,
+    "min": 64.3,
+    "re": 29,
+    "s": null
+   },
    {
     "id": "21434863998",
     "n": "HIIT en soirée",
@@ -2219,7 +2230,7 @@
   ]
  },
  "ef": {
-  "maj": "2026-12-20",
+  "maj": "2026-12-24",
   "points": [
    {
     "d": "2026-06-18",
@@ -2443,6 +2454,15 @@
     "ind": 16.6,
     "zone": "endurance active",
     "note": "bloc principal 25'"
+   },
+   {
+    "id": "21457275614",
+    "d": "2026-12-24",
+    "allure": "6:20",
+    "fc": 147.3,
+    "ind": 17.89,
+    "zone": "endurance active",
+    "note": "bloc principal 45'"
    }
   ]
  },
