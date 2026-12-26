@@ -1,9 +1,20 @@
 {
- "maj": "2026-12-26T12:37",
+ "maj": "2026-12-26T13:37",
  "strava": {
-  "maj": "2026-12-26T12:37",
+  "maj": "2026-12-26T13:37",
   "source": "Strava list_activities, du 01/07 au 12/10/2026",
   "items": [
+   {
+    "id": "21472550043",
+    "n": "WU 10' @135 BPM MAX / 60' EF/TEMPO 155 BPM",
+    "t": "Run",
+    "d": "2026-12-26",
+    "h": "11:31",
+    "km": 11.63,
+    "min": 67.7,
+    "re": 72,
+    "s": null
+   },
    {
     "id": "21457275614",
     "n": "WU 5’ @130 BPM / EF 45’ @145 BPM MAX",
@@ -2230,7 +2241,7 @@
   ]
  },
  "ef": {
-  "maj": "2026-12-24",
+  "maj": "2026-12-26",
   "points": [
    {
     "d": "2026-06-18",
@@ -2463,6 +2474,15 @@
     "ind": 17.89,
     "zone": "endurance active",
     "note": "bloc principal 45'"
+   },
+   {
+    "id": "21472550043",
+    "d": "2026-12-26",
+    "allure": "6:00",
+    "fc": 152.1,
+    "ind": 18.26,
+    "zone": "endurance active",
+    "note": "bloc principal 38'"
    }
   ]
  },
